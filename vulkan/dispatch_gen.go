@@ -482,6 +482,7 @@ type deviceDispatchProcs struct {
 	CmdBindVertexBuffers                   uintptr
 	CmdDraw                                uintptr
 	CmdDrawIndexed                         uintptr
+	CmdCopyImage                           uintptr
 	CmdBlitImage                           uintptr
 	CmdCopyBufferToImage                   uintptr
 	CmdCopyImageToBuffer                   uintptr
@@ -598,6 +599,7 @@ func (d *DeviceDispatch) commandPointers() map[string]any {
 		"vkCmdBindVertexBuffers":                   &d.fp.CmdBindVertexBuffers,
 		"vkCmdDraw":                                &d.fp.CmdDraw,
 		"vkCmdDrawIndexed":                         &d.fp.CmdDrawIndexed,
+		"vkCmdCopyImage":                           &d.fp.CmdCopyImage,
 		"vkCmdBlitImage":                           &d.fp.CmdBlitImage,
 		"vkCmdCopyBufferToImage":                   &d.fp.CmdCopyBufferToImage,
 		"vkCmdCopyImageToBuffer":                   &d.fp.CmdCopyImageToBuffer,
@@ -966,6 +968,11 @@ func (d *DeviceDispatch) CmdDraw(a0 CommandBuffer, a1 uint32, a2 uint32, a3 uint
 func (d *DeviceDispatch) HasCmdDrawIndexed() bool { return d.fp.CmdDrawIndexed != 0 }
 func (d *DeviceDispatch) CmdDrawIndexed(a0 CommandBuffer, a1 uint32, a2 uint32, a3 uint32, a4 int32, a5 uint32) {
 	purego.Syscall6(d.fp.CmdDrawIndexed, uintptr(a0), uintptr(a1), uintptr(a2), uintptr(a3), uintptr(a4), uintptr(a5))
+}
+
+func (d *DeviceDispatch) HasCmdCopyImage() bool { return d.fp.CmdCopyImage != 0 }
+func (d *DeviceDispatch) CmdCopyImage(a0 CommandBuffer, a1 Image, a2 ImageLayout, a3 Image, a4 ImageLayout, a5 uint32, a6 *ImageCopy) {
+	purego.Syscall15(d.fp.CmdCopyImage, uintptr(a0), uintptr(a1), uintptr(a2), uintptr(a3), uintptr(a4), uintptr(a5), uintptr(unsafe.Pointer(a6)), 0, 0, 0, 0, 0, 0, 0, 0)
 }
 
 func (d *DeviceDispatch) HasCmdBlitImage() bool { return d.fp.CmdBlitImage != 0 }

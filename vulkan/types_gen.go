@@ -770,6 +770,14 @@ type ImageViewCreateInfo struct {
 	SubresourceRange ImageSubresourceRange
 }
 
+type ImageCopy struct {
+	SrcSubresource ImageSubresourceLayers
+	SrcOffset      Offset3D
+	DstSubresource ImageSubresourceLayers
+	DstOffset      Offset3D
+	Extent         Extent3D
+}
+
 type ImageBlit struct {
 	SrcSubresource ImageSubresourceLayers
 	SrcOffsets     [2]Offset3D

@@ -72,6 +72,7 @@ var VkCmdBindIndexBuffer func(CommandBuffer, Buffer, DeviceSize, IndexType)
 var VkCmdBindVertexBuffers func(CommandBuffer, uint32, uint32, *Buffer, *DeviceSize)
 var VkCmdDraw func(CommandBuffer, uint32, uint32, uint32, uint32)
 var VkCmdDrawIndexed func(CommandBuffer, uint32, uint32, uint32, int32, uint32)
+var VkCmdCopyImage func(CommandBuffer, Image, ImageLayout, Image, ImageLayout, uint32, *ImageCopy)
 var VkCmdBlitImage func(CommandBuffer, Image, ImageLayout, Image, ImageLayout, uint32, *ImageBlit, Filter)
 var VkCmdCopyBufferToImage func(CommandBuffer, Buffer, Image, ImageLayout, uint32, *BufferImageCopy)
 var VkCmdCopyImageToBuffer func(CommandBuffer, Image, ImageLayout, Buffer, uint32, *BufferImageCopy)
@@ -265,6 +266,7 @@ func deviceCommandPointers() map[string]any {
 		"vkCmdBindVertexBuffers":                   &VkCmdBindVertexBuffers,
 		"vkCmdDraw":                                &VkCmdDraw,
 		"vkCmdDrawIndexed":                         &VkCmdDrawIndexed,
+		"vkCmdCopyImage":                           &VkCmdCopyImage,
 		"vkCmdBlitImage":                           &VkCmdBlitImage,
 		"vkCmdCopyBufferToImage":                   &VkCmdCopyBufferToImage,
 		"vkCmdCopyImageToBuffer":                   &VkCmdCopyImageToBuffer,

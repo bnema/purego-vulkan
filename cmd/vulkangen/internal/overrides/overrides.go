@@ -82,6 +82,7 @@ var InitialCommands = []string{
 	"vkInvalidateMappedMemoryRanges",
 	"vkCmdCopyBufferToImage",
 	"vkCmdBlitImage",
+	"vkCmdCopyImage",
 	"vkCmdPipelineBarrier",
 	"vkCreateGraphicsPipelines",
 	"vkDestroyPipeline",
