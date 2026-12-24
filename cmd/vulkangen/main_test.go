@@ -18,7 +18,7 @@ func TestGenerationProfilesEmitCompilablePackages(t *testing.T) {
 		name    string
 		profile string
 	}{
-		{name: "default", profile: ""},
+		{name: "empty-selects-renderer", profile: ""},
 		{name: string(overrides.ProfileRenderer), profile: string(overrides.ProfileRenderer)},
 		{name: string(overrides.ProfileWSI), profile: string(overrides.ProfileWSI)},
 		{name: string(overrides.ProfileGame), profile: string(overrides.ProfileGame)},
