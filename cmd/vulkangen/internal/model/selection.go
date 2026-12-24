@@ -3,6 +3,7 @@ package model
 import (
 	"errors"
 	"fmt"
+	"maps"
 	"slices"
 	"strconv"
 	"strings"
@@ -677,19 +678,29 @@ func (s *selectionState) addCoreEnumConstants() {
 		}
 	}
 	targeted := make(map[string]bool)
-	var target func(string)
-	target = func(name string) {
+	var target func(name, context string)
+	target = func(name, context string) {
 		feature, ok := features[name]
-		if !ok || targeted[name] {
+		if !ok {
+			s.addMissing("feature", name, context)
+			return
+		}
+		if targeted[name] {
 			return
 		}
 		targeted[name] = true
-		for dependency := range strings.SplitSeq(feature.Depends, ",") {
-			target(strings.TrimSpace(dependency))
+		// Every operand is targeted, whether joined by "," (or) or "+" (and).
+		for _, dependency := range strings.FieldsFunc(feature.Depends, isDependencyOperator) {
+			target(strings.TrimSpace(dependency), "feature "+name)
 		}
 	}
-	for name := range s.selectedCore {
-		target(name)
+	// A registry without any feature, as in small fragments, has no core values.
+	if len(features) == 0 {
+		return
+	}
+	// Sorted so that errors come out in the same order every time.
+	for _, name := range slices.Sorted(maps.Keys(s.selectedCore)) {
+		target(name, "configured core version")
 	}
 	// Registry order keeps the output deterministic.
 	for _, feature := range s.reg.Features {
@@ -704,6 +715,10 @@ func (s *selectionState) addCoreEnumConstants() {
 			}
 		}
 	}
+}
+
+func isDependencyOperator(r rune) bool {
+	return r == ',' || r == '+' || r == '(' || r == ')'
 }
 
 func (s *selectionState) addFeatureConstant(name string) {

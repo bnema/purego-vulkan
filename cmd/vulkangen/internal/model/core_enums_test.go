@@ -33,7 +33,10 @@ const coreEnumRegistry = `<registry>
 	<enum extends="VkColor" name="VK_COLOR_PROMOTED_EXT" alias="VK_COLOR_OFFSET"/>
 	<enum extends="VkUnused" value="9" name="VK_UNUSED_VALUE"/>
 </require></feature>
-<feature api="vulkan" name="VK_VERSION_1_1" number="1.1" depends="VK_VERSION_1_0,VK_INTERNAL_1_1"/>
+<feature api="vulkan" name="VK_INTERNAL_PLUS" number="1.1"><require>
+	<enum extends="VkColor" value="11" name="VK_COLOR_PLUS_DEPENDENCY"/>
+</require></feature>
+<feature api="vulkan" name="VK_VERSION_1_1" number="1.1" depends="VK_VERSION_1_0,VK_INTERNAL_1_1+VK_INTERNAL_PLUS"/>
 <feature api="vulkan" name="VK_VERSION_1_2" number="1.2" depends="VK_VERSION_1_1"><require>
 	<enum extends="VkColor" value="12" name="VK_COLOR_TOO_NEW"/>
 </require></feature>
@@ -74,14 +77,15 @@ func TestSelectAddsCoreEnumValuesOfDeclaredTypes(t *testing.T) {
 		}
 	}
 	want := map[string]string{
-		"VK_SUCCESS":            "0",
-		"VK_COLOR_RED":          "0",
-		"VK_COLOR_INTERNAL_1_0": "1",
-		"VK_COLOR_BIT_POSITION": "bit 17",
-		"VK_COLOR_OFFSET":       "1000002002",
-		"VK_ERROR_NEGATIVE":     "-1000002001",
-		"VK_COLOR_ALIAS":        "bit 17",
-		"VK_COLOR_PROMOTED_EXT": "1000002002",
+		"VK_SUCCESS":               "0",
+		"VK_COLOR_RED":             "0",
+		"VK_COLOR_INTERNAL_1_0":    "1",
+		"VK_COLOR_PLUS_DEPENDENCY": "11",
+		"VK_COLOR_BIT_POSITION":    "bit 17",
+		"VK_COLOR_OFFSET":          "1000002002",
+		"VK_ERROR_NEGATIVE":        "-1000002001",
+		"VK_COLOR_ALIAS":           "bit 17",
+		"VK_COLOR_PROMOTED_EXT":    "1000002002",
 	}
 	for name, value := range want {
 		if got[name] != value {
@@ -91,6 +95,19 @@ func TestSelectAddsCoreEnumValuesOfDeclaredTypes(t *testing.T) {
 	for name := range got {
 		if _, ok := want[name]; !ok {
 			t.Errorf("unexpected constant %s", name)
+		}
+	}
+}
+
+func TestSelectReportsUnknownFeatureNames(t *testing.T) {
+	reg := &model.Registry{Features: []model.FeatureDecl{{Name: "VK_VERSION_1_0", Depends: "VK_MISSING_AND+VK_MISSING_OR,VK_MISSING_LAST"}}}
+	_, err := model.Select(reg, model.SelectionConfig{CoreVersions: []string{"VK_VERSION_1_0", "VK_VERSION_9_9"}})
+	if err == nil {
+		t.Fatal("Select() error = nil")
+	}
+	for _, name := range []string{"VK_MISSING_AND", "VK_MISSING_OR", "VK_MISSING_LAST", "VK_VERSION_9_9"} {
+		if !strings.Contains(err.Error(), name) {
+			t.Errorf("Select() error = %q, want it to name %s", err, name)
 		}
 	}
 }
@@ -130,15 +147,20 @@ func TestPinnedRegistryProfilesHaveNoMissingEnumValue(t *testing.T) {
 			// Dependencies of a core version are versions themselves.
 			versions := slices.Clone(cfg.CoreVersions)
 			for i := 0; i < len(versions); i++ {
+				known := false
 				for _, feature := range reg.Features {
 					if feature.Name != versions[i] {
 						continue
 					}
-					for dep := range strings.SplitSeq(feature.Depends, ",") {
-						if dep != "" && !slices.Contains(versions, dep) {
+					known = true
+					for _, dep := range strings.FieldsFunc(feature.Depends, func(r rune) bool { return strings.ContainsRune(",+()", r) }) {
+						if !slices.Contains(versions, dep) {
 							versions = append(versions, dep)
 						}
 					}
+				}
+				if !known {
+					t.Fatalf("unknown feature %s", versions[i])
 				}
 			}
 			for _, feature := range reg.Features {

@@ -723,6 +723,8 @@ func testRegistry() *model.Registry {
 					{Name: "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VARIABLE_POINTER_FEATURES_KHR", Extends: "VkStructureType", Alias: "VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VARIABLE_POINTERS_FEATURES_KHR"},
 				},
 			}}},
+			{Name: "VK_VERSION_1_2", Number: "1.2", API: "vulkan"},
+			{Name: "VK_VERSION_1_3", Number: "1.3", API: "vulkan"},
 		},
 		Commands: []model.CommandDecl{
 			{Name: "vkCreateInstance", Return: "VkResult", Params: []model.ParamDecl{
