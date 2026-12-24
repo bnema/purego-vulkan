@@ -40,7 +40,7 @@ Committed generated files use the `game` profile, a superset of `wsi`.
 
 All the commands `game` adds are optional.
 
-WSI and other extension commands are loaded as optional dispatch methods because availability depends on enabled instance/device extensions and driver support. Check `HasX()` before invoking an optional method (for example `deviceDispatch.HasGetMemoryFdKHR()`). Core renderer commands remain required for the corresponding dispatch loader. Integer-class methods use fixed-arity purego syscalls; float-parameter methods use RegisterFunc.
+WSI, other extension commands and the core commands `game` adds are loaded as optional dispatch methods because availability depends on the Vulkan version, enabled instance/device extensions and driver support. Check `HasX()` before invoking an optional method (for example `deviceDispatch.HasGetMemoryFdKHR()`), and check and enable the extension or feature too: `HasX()` only says that the symbol resolved, and calling a missing command panics. Core renderer commands remain required for the corresponding dispatch loader. Integer-class methods use fixed-arity purego syscalls; float-parameter methods use RegisterFunc.
 
 ## Complete profile
 

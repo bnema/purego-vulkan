@@ -16,7 +16,7 @@ Vulkan commands are loaded through Vulkan dispatch rather than as a flat `dlsym`
 - instance commands are loaded with `vulkan.LoadInstanceDispatch(instance)`;
 - device commands are loaded with `vulkan.LoadDeviceDispatch(instanceDispatch, device)`.
 
-Required commands return descriptive errors when missing. Optional extension commands remain nil when the loader or driver does not expose them. The dispatch loaders serialize and clear their package-level purego registration staging before each load so optional symbols cannot leak between devices or instances.
+Required commands return descriptive errors when missing. Optional commands, core ones as well as extension ones, remain nil when the loader or driver does not expose them, and calling one panics. `HasX()` only says that the symbol resolved: callers must also check that the extension or feature is supported, and enable it. The dispatch loaders serialize and clear their package-level purego registration staging before each load so optional symbols cannot leak between devices or instances.
 
 ## Generated profiles
 
@@ -73,13 +73,17 @@ The selected extension set includes:
 - `VK_EXT_global_priority`
 - `VK_KHR_global_priority`
 
-`game` adds compute, indirect draw, dynamic state, query, pipeline cache and buffer address commands, and the `VK_KHR_deferred_host_operations`, `VK_KHR_acceleration_structure` and `VK_KHR_ray_query` extensions. All its added commands are optional: callers check `HasX()`, and a driver lacking them still loads.
+`game` adds compute, indirect draw, dynamic state, query, pipeline cache and buffer address commands, and the `VK_KHR_deferred_host_operations`, `VK_KHR_acceleration_structure` and `VK_KHR_ray_query` extensions. All its added commands are optional, and a driver lacking them still loads: callers check `HasX()`, and also check and enable the extension or feature, since `HasX()` only says that the symbol resolved. Calling a missing command panics.
 
 The generator emits, for the types it declares, the enum values of the targeted core versions (up to Vulkan 1.3 for `renderer`, `wsi` and `game`) and of the selected extensions. Its output is deterministic.
 
 Consecutive C bitfields sharing a 32-bit word are emitted as one `uint32` named by joining them with `And`, which keeps the C layout. `PackBits24_8` builds the 24/8 pairs, such as those of `AccelerationStructureInstanceKHR`.
 
 The generator resolves aliases, feature constants, extension offset constants, guarded extension requirements, and core/KHR promoted command fallbacks for the selected subset. Generated files are committed and checked for freshness by `go generate ./...` plus `git diff --exit-code`.
+
+## Unions and Go memory
+
+Unions such as `AccelerationStructureGeometryDataKHR` and `DeviceOrHostAddressKHR` are `uint64` arrays. The garbage collector does not see a pointer stored in one, such as a `Next` chain or a host address: pin every Go object referenced there with `runtime.Pinner`, and unpin it only once C is done with it.
 
 ## Renderer surface and render-target choice
 

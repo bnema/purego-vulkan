@@ -31,9 +31,11 @@ if gd.HasEnumerateInstanceVersion() {
 }
 ```
 
-Use `LoadInstanceDispatch(instance)` and `LoadDeviceDispatch(instanceDispatch, device)` after creating Vulkan handles. Dispatch commands are pointer-receiver methods; use `HasX()` (for example, `dd.HasGetMemoryFdKHR()`) before invoking optional commands. Unavailable commands return false from `HasX()`. Package-level `VkXxx` function variables remain available for compatibility.
+Use `LoadInstanceDispatch(instance)` and `LoadDeviceDispatch(instanceDispatch, device)` after creating Vulkan handles. Dispatch commands are pointer-receiver methods; use `HasX()` (for example, `dd.HasGetMemoryFdKHR()`) before invoking optional commands, core or extension: one that did not resolve is nil, `HasX()` returns false, and calling it panics. Package-level `VkXxx` function variables remain available for compatibility.
 
-Every command that `game` adds to `wsi` is optional, including core ones such as `vkCmdCopyBuffer`: loading succeeds without it, so check `HasX()` before use. A driver without ray tracing still loads.
+Every command that `game` adds to `wsi` is optional, including core ones such as `vkCmdCopyBuffer`: loading succeeds without it. A driver without ray tracing still loads.
+
+`HasX()` only says that the symbol resolved. Also check that the device supports the extension or feature the command belongs to, and enable it.
 
 Consecutive C bitfields sharing a 32-bit word are one `uint32` field, the first bitfield in the low bits. `PackBits24_8` builds the 24/8 pairs:
 

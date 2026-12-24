@@ -54,7 +54,10 @@ func TestHardwareRayQuery(t *testing.T) {
 	vertexBuffer, vertexMemory := p.buffer(vulkan.DeviceSize(unsafe.Sizeof(vertices)), input, host)
 	writeMemory(p, vertexMemory, vertices)
 
-	// The geometry data is a C union, written through the matching member.
+	// The geometry data is a C union, written through the matching member. The
+	// union is a uint64 array that the garbage collector does not scan: a Go
+	// object referenced from it (pNext, a host address) must be pinned with
+	// runtime.Pinner until C is done. Only device addresses are stored here.
 	triangles := vulkan.AccelerationStructureGeometryKHR{SType: vulkan.StructureTypeAccelerationStructureGeometryKHR, GeometryType: vulkan.GeometryTypeTrianglesKHR, Flags: vulkan.GeometryOpaqueBitKHR}
 	*(*vulkan.AccelerationStructureGeometryTrianglesDataKHR)(unsafe.Pointer(&triangles.Geometry)) = vulkan.AccelerationStructureGeometryTrianglesDataKHR{
 		SType:        vulkan.StructureTypeAccelerationStructureGeometryTrianglesDataKHR,
