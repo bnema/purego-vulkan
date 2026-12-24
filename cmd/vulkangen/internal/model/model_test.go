@@ -2,6 +2,7 @@ package model_test
 
 import (
 	"path/filepath"
+	"slices"
 	"testing"
 
 	"bnema.dev/purego-vulkan/cmd/vulkangen/internal/model"
@@ -576,6 +577,64 @@ func TestSelectionFiltersToLinuxCompositorSubset(t *testing.T) {
 	}
 	if sel.CommandByName("vkGetMemoryWin32HandleKHR") != nil {
 		t.Fatal("selected win32-only command")
+	}
+}
+
+func TestSelectPacksBitfields(t *testing.T) {
+	field := func(name string, width int) model.MemberDecl {
+		return model.MemberDecl{Name: name, Type: "uint32_t", BitWidth: width}
+	}
+	wide := model.MemberDecl{Name: "reference", Type: "uint64_t"}
+	for _, tc := range []struct {
+		name    string
+		members []model.MemberDecl
+		want    []string // "name type" per emitted member
+	}{
+		{
+			name:    "two full words",
+			members: []model.MemberDecl{field("index", 24), field("mask", 8), field("offset", 24), field("flags", 8)},
+			want:    []string{"indexAndMask uint32_t", "offsetAndFlags uint32_t"},
+		},
+		{
+			name:    "word followed by normal member",
+			members: []model.MemberDecl{field("index", 24), field("mask", 8), wide},
+			want:    []string{"indexAndMask uint32_t", "reference uint64_t"},
+		},
+		{
+			name:    "five fields in one word",
+			members: []model.MemberDecl{field("a", 9), field("b", 9), field("c", 6), field("d", 4), field("e", 4)},
+			want:    []string{"aAndBAndCAndDAndE uint32_t"},
+		},
+		{
+			name:    "overflowing field starts a new word",
+			members: []model.MemberDecl{field("a", 24), field("b", 16), field("c", 16)},
+			want:    []string{"a uint32_t", "bAndC uint32_t"},
+		},
+		{
+			name:    "normal member ends the word",
+			members: []model.MemberDecl{field("a", 8), wide, field("b", 8)},
+			want:    []string{"a uint32_t", "reference uint64_t", "b uint32_t"},
+		},
+		{
+			name:    "no bitfields",
+			members: []model.MemberDecl{{Name: "count", Type: "uint32_t"}, wide},
+			want:    []string{"count uint32_t", "reference uint64_t"},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			reg := &model.Registry{Types: []model.TypeDecl{{Name: "VkBits", Category: "struct", Members: tc.members}}}
+			sel, err := model.Select(reg, model.SelectionConfig{RootTypes: []string{"VkBits"}})
+			if err != nil {
+				t.Fatalf("Select() error = %v", err)
+			}
+			var got []string
+			for _, m := range sel.TypeByName("VkBits").Members {
+				got = append(got, m.Name+" "+m.Type)
+			}
+			if !slices.Equal(got, tc.want) {
+				t.Fatalf("members = %q, want %q", got, tc.want)
+			}
+		})
 	}
 }
 

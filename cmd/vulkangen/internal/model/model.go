@@ -55,6 +55,7 @@ type MemberDecl struct {
 	Name         string
 	Type         string
 	RawText      string
+	BitWidth     int // C bitfield width; 0 for a normal member
 	Const        bool
 	PointerDepth int
 	ArrayLen     string

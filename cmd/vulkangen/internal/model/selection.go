@@ -851,7 +851,7 @@ func (s *selectionState) selectType(decl TypeDecl) SelectedType {
 		GoName:       goName(decl.Name),
 		GoType:       goType,
 		Dispatchable: dispatchable,
-		Members:      uniqueMembers(resolved.Members),
+		Members:      packBitfields(uniqueMembers(resolved.Members)),
 		Source:       resolved,
 	}
 }
@@ -951,6 +951,31 @@ func uniqueMembers(members []MemberDecl) []MemberDecl {
 		}
 		seen[member.Name] = true
 		out = append(out, member)
+	}
+	return out
+}
+
+// packBitfields merges consecutive C bitfields sharing a 32-bit word into one
+// uint32 member, named by joining the field names with "And". The first field
+// occupies the least significant bits, as on the little-endian Vulkan ABIs.
+func packBitfields(members []MemberDecl) []MemberDecl {
+	out := make([]MemberDecl, 0, len(members))
+	used := 0 // bits taken in the current word; 0 when no word is open
+	for _, m := range members {
+		if m.BitWidth == 0 {
+			used = 0
+			out = append(out, m)
+			continue
+		}
+		if used > 0 && used+m.BitWidth <= 32 {
+			last := &out[len(out)-1]
+			last.Name += "And" + strings.ToUpper(m.Name[:1]) + m.Name[1:]
+			used += m.BitWidth
+			continue
+		}
+		used = m.BitWidth
+		m.Type = "uint32_t"
+		out = append(out, m)
 	}
 	return out
 }

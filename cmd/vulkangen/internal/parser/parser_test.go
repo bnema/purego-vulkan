@@ -123,6 +123,31 @@ func TestParseFiltersVulkanSCOnlyCommandParams(t *testing.T) {
 	}
 }
 
+func TestParseReadsBitfieldWidths(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "vk.xml")
+	registry := `<registry><types><type category="struct" name="VkBits">
+		<member><type>uint32_t</type> <name>index</name>:24</member>
+		<member><type>uint32_t</type> <name>mask</name>:8</member>
+		<member><type>uint32_t</type> <name>plain</name></member>
+	</type></types></registry>`
+	if err := os.WriteFile(path, []byte(registry), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	reg, err := ParseFile(path)
+	if err != nil {
+		t.Fatalf("ParseFile() error = %v", err)
+	}
+	bits := reg.TypeByName("VkBits")
+	if bits == nil || len(bits.Members) != 3 {
+		t.Fatalf("VkBits = %+v", bits)
+	}
+	for i, want := range []int{24, 8, 0} {
+		if got := bits.Members[i].BitWidth; got != want {
+			t.Errorf("%s bit width = %d, want %d", bits.Members[i].Name, got, want)
+		}
+	}
+}
+
 func TestParseRejectsEmptyRegistry(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "empty.xml")

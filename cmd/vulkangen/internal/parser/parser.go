@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"regexp"
+	"strconv"
 	"strings"
 
 	"bnema.dev/purego-vulkan/cmd/vulkangen/internal/model"
@@ -196,6 +197,7 @@ func (m xmlMember) toModel() model.MemberDecl {
 		Name:         t.Name,
 		Type:         t.Type,
 		RawText:      t.RawText,
+		BitWidth:     t.BitWidth,
 		Const:        t.Const,
 		PointerDepth: t.PointerDepth,
 		ArrayLen:     t.ArrayLen,
@@ -325,6 +327,7 @@ type typedElement struct {
 	Name         string
 	Type         string
 	RawText      string
+	BitWidth     int
 	Const        bool
 	PointerDepth int
 	ArrayLen     string
@@ -337,6 +340,7 @@ var (
 	tagRE        = regexp.MustCompile(`<[^>]+>`)
 	arrayRE      = regexp.MustCompile(`<name>[^<]+</name>((?:\s*\[[^\]]+\])+)`)
 	arrayDimRE   = regexp.MustCompile(`\[([^\]]+)\]`)
+	bitWidthRE   = regexp.MustCompile(`</name>\s*:\s*(\d+)`)
 	spaceRE      = regexp.MustCompile(`\s+`)
 	pointerStarR = regexp.MustCompile(`\*`)
 )
@@ -362,6 +366,10 @@ func parseTypedElement(innerXML, nameAttr string) typedElement {
 		if len(out.ArrayLens) > 0 {
 			out.ArrayLen = out.ArrayLens[0]
 		}
+	}
+
+	if m := bitWidthRE.FindStringSubmatch(innerXML); len(m) == 2 {
+		out.BitWidth, _ = strconv.Atoi(m[1])
 	}
 
 	raw := tagRE.ReplaceAllString(innerXML, " ")
