@@ -11,6 +11,13 @@ import (
 	"bnema.dev/purego-vulkan/vulkan"
 )
 
+// Core 1.2 bits from registry/vk.xml that the generated package does not declare:
+// the generator skips the enum values added by core versions.
+const (
+	bufferUsageShaderDeviceAddressBit vulkan.BufferUsageFlags    = 1 << 17
+	memoryAllocateDeviceAddressBit    vulkan.MemoryAllocateFlags = 1 << 1
+)
+
 // gpuProbe holds the Vulkan objects shared by the GPU probes. Everything it
 // creates is destroyed through t.Cleanup, in reverse order of creation.
 type gpuProbe struct {
@@ -119,6 +126,7 @@ func (p *gpuProbe) openDevice(extensions []string, features unsafe.Pointer) {
 }
 
 // buffer creates a buffer bound to its own memory of a type with all of flags.
+// A shader device address usage also allocates the memory for device addresses.
 func (p *gpuProbe) buffer(size vulkan.DeviceSize, usage vulkan.BufferUsageFlags, flags vulkan.MemoryPropertyFlags) (vulkan.Buffer, vulkan.DeviceMemory) {
 	t := p.t
 	t.Helper()
@@ -140,6 +148,10 @@ func (p *gpuProbe) buffer(size vulkan.DeviceSize, usage vulkan.BufferUsageFlags,
 			continue
 		}
 		allocate := vulkan.MemoryAllocateInfo{SType: vulkan.StructureTypeMemoryAllocateInfo, AllocationSize: requirements.Size, MemoryTypeIndex: i}
+		addressable := vulkan.MemoryAllocateFlagsInfo{SType: vulkan.StructureTypeMemoryAllocateFlagsInfo, Flags: memoryAllocateDeviceAddressBit}
+		if usage&bufferUsageShaderDeviceAddressBit != 0 {
+			allocate.Next = unsafe.Pointer(&addressable)
+		}
 		mustResult(t, "AllocateMemory", p.dev.AllocateMemory(p.device, &allocate, nil, &memory))
 		mustResult(t, "BindBufferMemory", p.dev.BindBufferMemory(p.device, buffer, memory, 0))
 		return buffer, memory
