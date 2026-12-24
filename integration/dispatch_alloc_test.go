@@ -96,7 +96,9 @@ func TestCommandRecordingNoAllocs(t *testing.T) {
 	dd, cb, cleanup := commandRecordingFixture(t)
 	defer cleanup()
 	begin := &vulkan.CommandBufferBeginInfo{SType: vulkan.StructureTypeCommandBufferBeginInfo}
-	if got := testing.AllocsPerRun(100, func() { recordCommands(dd, cb, begin) }); got != 0 {
+	got := testing.AllocsPerRun(100, func() { recordCommands(dd, cb, begin) })
+	// The race detector's instrumentation allocates.
+	if !raceEnabled && got != 0 {
 		t.Errorf("recording allocs = %v, want 0", got)
 	}
 }
