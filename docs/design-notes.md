@@ -2,6 +2,10 @@
 
 `purego-vulkan` is a Linux-first, no-cgo Vulkan binding for Go that also loads on Windows. It exposes a low-level raw surface generated from `registry/vk.xml` plus a small handwritten runtime layer for loader initialization, result helpers, and explicit dispatch loading.
 
+## Supported targets
+
+Only 64-bit targets are supported. Non-dispatchable handles and `DeviceSize` are 64-bit and are passed to C through `uintptr`, which would truncate them on a 32-bit target, so the package does not compile there.
+
 ## Loader and dispatch design
 
 `vulkan.Init` opens the loader, resolves `vkGetInstanceProcAddr`, registers it, and loads global commands. Outside Windows it uses `dlopen`/`dlsym` through `bnema.dev/purego` and tries the `VULKAN_SDK` libraries, then `libvulkan.so.1` and `libvulkan.so`. On Windows it uses `LoadLibrary`/`GetProcAddress` from `syscall` and tries `vulkan-1.dll` from System32 only (`LoadLibraryExW` with `LOAD_LIBRARY_SEARCH_SYSTEM32`), so a file of that name beside the executable is not loaded; this is checked under Wine, not on real Windows. A `WithLibraryPath` path comes first on both, and on Windows uses the usual DLL search. Failed initialization is retryable, so callers can supply `vulkan.WithLibraryPath` after a default lookup failure.

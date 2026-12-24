@@ -8,6 +8,8 @@ The package is intentionally low-level. It exposes Vulkan ABI types, constants, 
 
 ## Status
 
+Only 64-bit targets are supported; the package does not compile for 32-bit ones.
+
 Early v0.x implementation. The committed generated package uses the `game` coverage profile (213 commands). It covers buffer uploads and copies, graphics and compute pipelines, direct and indirect draws, dynamic state, dynamic rendering, timestamps, pipeline cache, buffer device addresses, acceleration structures, ray queries, Linux surface/swapchain bindings, and image readback. Enum values cover Vulkan 1.0 to 1.3 and the selected extensions.
 
 Windows loading is checked under Wine, not on real Windows, and there is no Win32 surface binding: create the surface with a windowing library such as SDL3. Ray tracing pipelines, macOS, high-level rendering helpers, swapchain management policy, and scene abstractions are out of scope.
