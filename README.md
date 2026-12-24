@@ -1,14 +1,16 @@
 # purego-vulkan
 
-Linux-first Vulkan bindings for Go without cgo.
+Linux-first Vulkan bindings for Go without cgo, also loading on Windows.
 
-`purego-vulkan` loads the system Vulkan loader (`libvulkan.so.1`) through `bnema.dev/purego` and generates its raw Vulkan API surface from the pinned Khronos registry at `registry/vk.xml`.
+`purego-vulkan` loads the system Vulkan loader (`libvulkan.so.1`, or `vulkan-1.dll` on Windows) without cgo and generates its raw Vulkan API surface from the pinned Khronos registry at `registry/vk.xml`.
 
-The package is intentionally low-level. It exposes Vulkan ABI types, constants, command signatures, result helpers, and explicit global/instance/device dispatch tables for compositor and renderer code that owns its rendering architecture.
+The package is intentionally low-level. It exposes Vulkan ABI types, constants, command signatures, result helpers, and explicit global/instance/device dispatch tables for compositor, game and renderer code that owns its rendering architecture.
 
 ## Status
 
-Early v0.x implementation. The committed generated package uses the `wsi` coverage profile: CPU-visible buffer uploads, memory-property queries, buffer/image copies, pipeline barriers, graphics pipeline creation/destruction, draw commands, dynamic rendering, Linux surface/swapchain bindings, and image readback commands are covered. Other platforms, high-level rendering helpers, swapchain management policy, and scene abstractions are out of scope for this milestone.
+Early v0.x implementation. The committed generated package uses the `game` coverage profile (213 commands). It covers buffer uploads and copies, graphics and compute pipelines, direct and indirect draws, dynamic state, dynamic rendering, timestamps, pipeline cache, buffer device addresses, acceleration structures, ray queries, Linux surface/swapchain bindings, and image readback. Enum values cover Vulkan 1.0 to 1.3 and the selected extensions.
+
+Windows loading is checked under Wine, not on real Windows, and there is no Win32 surface binding: create the surface with a windowing library such as SDL3. Ray tracing pipelines, macOS, high-level rendering helpers, swapchain management policy, and scene abstractions are out of scope.
 
 ## Usage
 
@@ -29,13 +31,21 @@ if gd.HasEnumerateInstanceVersion() {
 
 Use `LoadInstanceDispatch(instance)` and `LoadDeviceDispatch(instanceDispatch, device)` after creating Vulkan handles. Dispatch commands are pointer-receiver methods; use `HasX()` (for example, `dd.HasGetMemoryFdKHR()`) before invoking optional commands. Unavailable commands return false from `HasX()`. Package-level `VkXxx` function variables remain available for compatibility.
 
-Run the smoke example on a Vulkan-capable Linux machine:
+Every command that `game` adds to `wsi` is optional, including core ones such as `vkCmdCopyBuffer`: loading succeeds without it, so check `HasX()` before use. A driver without ray tracing still loads.
+
+Consecutive C bitfields sharing a 32-bit word are one `uint32` field, the first bitfield in the low bits. `PackBits24_8` builds the 24/8 pairs:
+
+```go
+instance.InstanceCustomIndexAndMask = vulkan.PackBits24_8(customIndex, mask)
+```
+
+Run the smoke example on a Vulkan-capable machine:
 
 ```sh
 go run ./examples/enumerate
 ```
 
-The example prints the loader version, compositor-critical extension availability, and physical device names.
+The example prints the loader version, compositor-critical extension availability, and physical device names. On Windows the loader is `vulkan-1.dll`; `WithLibraryPath` names another one and is tried first.
 
 ## Development
 
@@ -49,21 +59,22 @@ make check
 
 `make check` runs generation, tests, and `git diff --exit-code` to ensure generated files are fresh.
 
-Optional hardware probe (DMA-BUF image export and timeline semaphore FD export on real GPUs):
+Optional hardware probes on real GPUs: DMA-BUF image and timeline semaphore FD export, and compute and ray queries on a discrete GPU.
 
 ```sh
-PUREGO_VULKAN_HW_PROBE=1 PUREGO_VULKAN_REQUIRE_POSITIVE=1 go test ./integration -run TestHardwareDMABUFExport -v -count=1
+PUREGO_VULKAN_HW_PROBE=1 PUREGO_VULKAN_REQUIRE_POSITIVE=1 go test ./integration -v -count=1
 ```
 
-Without `PUREGO_VULKAN_REQUIRE_POSITIVE=1`, a machine with no capable device skips with `UNSUPPORTED`.
+Without `PUREGO_VULKAN_REQUIRE_POSITIVE=1`, a machine with no capable device skips with `UNSUPPORTED`. To check a probe with the validation layer, add `VK_INSTANCE_LAYERS=VK_LAYER_KHRONOS_validation` and `VK_LAYER_VALIDATE_SYNC=1`, then read the output: validation errors do not fail the test.
 
-The development target is raw Vulkan binding coverage, not framework code. Keep upload orchestration, swapchain ownership, pipeline policy, render-target ownership, and command-buffer recording in the consumer; this module supplies the low-level Vulkan commands and structs needed for CPU-visible staging/upload buffers, buffer/image copies, graphics pipelines, draw calls, dynamic rendering, and Linux WSI.
+The development target is raw Vulkan binding coverage, not framework code. Keep upload orchestration, swapchain ownership, pipeline policy, render-target ownership, and command-buffer recording in the consumer; this module supplies the low-level Vulkan commands and structs needed for CPU-visible staging/upload buffers, buffer/image copies, graphics and compute pipelines, draw calls, dynamic rendering, ray queries, and Linux WSI.
 
 Coverage profiles:
 
 ```sh
 go run ./cmd/vulkangen --profile renderer  # renderer-only subset
-go run ./cmd/vulkangen --profile wsi       # default committed profile
+go run ./cmd/vulkangen --profile wsi       # renderer plus Linux WSI and readback
+go run ./cmd/vulkangen --profile game      # default committed profile, extends wsi
 go run ./cmd/vulkangen --profile complete  # broad pinned-registry audit profile
 ```
 

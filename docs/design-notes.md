@@ -1,10 +1,10 @@
 # Design notes
 
-`purego-vulkan` is a Linux-first, no-cgo Vulkan binding for Go. It exposes a low-level raw surface generated from `registry/vk.xml` plus a small handwritten runtime layer for loader initialization, result helpers, and explicit dispatch loading.
+`purego-vulkan` is a Linux-first, no-cgo Vulkan binding for Go that also loads on Windows. It exposes a low-level raw surface generated from `registry/vk.xml` plus a small handwritten runtime layer for loader initialization, result helpers, and explicit dispatch loading.
 
 ## Loader and dispatch design
 
-`vulkan.Init` opens `libvulkan.so.1` through `bnema.dev/purego`, resolves `vkGetInstanceProcAddr` with `dlsym`, registers it, and loads global commands. Failed initialization is retryable, so callers can supply `vulkan.WithLibraryPath` after a default lookup failure.
+`vulkan.Init` opens the loader, resolves `vkGetInstanceProcAddr`, registers it, and loads global commands. Outside Windows it uses `dlopen`/`dlsym` through `bnema.dev/purego` and tries the `VULKAN_SDK` libraries, then `libvulkan.so.1` and `libvulkan.so`. On Windows it uses `LoadLibrary`/`GetProcAddress` from `syscall` and tries `vulkan-1.dll`; this is checked under Wine, not on real Windows. A `WithLibraryPath` path comes first on both. Failed initialization is retryable, so callers can supply `vulkan.WithLibraryPath` after a default lookup failure.
 
 Vulkan commands are loaded through Vulkan dispatch rather than as a flat `dlsym` table:
 
@@ -16,15 +16,16 @@ Required commands return descriptive errors when missing. Optional extension com
 
 ## Generated profiles
 
-The generator reads the pinned Khronos registry at `registry/vk.xml` and emits one of three profiles:
+The generator reads the pinned Khronos registry at `registry/vk.xml` and emits one of four profiles:
 
 - `renderer`: the original low-level compositor renderer subset;
-- `wsi`: the default committed profile, adding Linux WSI/swapchain commands and image readback;
+- `wsi`: adds Linux WSI/swapchain commands and image readback;
+- `game`: the default committed profile, extending `wsi`, so one package serves compositors and games;
 - `complete`: a broad pinned-registry profile for audit and consumers that need commands outside the default package.
 
 See `docs/binding-coverage.md` for current command/type/constant/extension counts.
 
-The default `wsi` profile includes:
+The `wsi` profile includes:
 
 - core instance and device enumeration;
 - CPU-visible buffer upload primitives (`vkMapMemory`, `vkUnmapMemory`, memory binding, buffers, and barriers);
@@ -61,10 +62,24 @@ The selected extension set includes:
 - `VK_KHR_external_semaphore_fd`
 - `VK_KHR_synchronization2`
 - `VK_EXT_queue_family_foreign`
+- `VK_KHR_dedicated_allocation`
+- `VK_KHR_external_memory_capabilities`
+- `VK_KHR_timeline_semaphore`
+- `VK_EXT_debug_utils`
+- `VK_EXT_global_priority`
+- `VK_KHR_global_priority`
+
+`game` adds compute, indirect draw, dynamic state, query, pipeline cache and buffer address commands, and the `VK_KHR_deferred_host_operations`, `VK_KHR_acceleration_structure` and `VK_KHR_ray_query` extensions. All its added commands are optional: callers check `HasX()`, and a driver lacking them still loads.
+
+The generator emits, for the types it declares, the enum values of the targeted core versions (up to Vulkan 1.3 for `renderer`, `wsi` and `game`) and of the selected extensions. Its output is deterministic.
+
+Consecutive C bitfields sharing a 32-bit word are emitted as one `uint32` named by joining them with `And`, which keeps the C layout. `PackBits24_8` builds the 24/8 pairs, such as those of `AccelerationStructureInstanceKHR`.
 
 The generator resolves aliases, feature constants, extension offset constants, guarded extension requirements, and core/KHR promoted command fallbacks for the selected subset. Generated files are committed and checked for freshness by `go generate ./...` plus `git diff --exit-code`.
 
 ## Renderer surface and render-target choice
+
+This section describes the `renderer` subset.
 
 The selected renderer surface is deliberately close to Vulkan: consumers receive generated handle types, create-info structs, constants, result values, and dispatch-table function fields. That is enough for a compositor renderer to allocate host-visible staging buffers, copy pixels into images, create and destroy graphics pipelines, bind descriptors/buffers/pipelines, issue draw calls, and begin/end dynamic rendering.
 
@@ -72,9 +87,9 @@ Render targets should use dynamic rendering (`vkCmdBeginRendering` / `vkCmdEndRe
 
 ## v0.x exclusions
 
-This package intentionally avoids high-level Vulkan ownership abstractions. It provides raw surface/swapchain bindings but does not provide swapchain management, render-pass builders, framebuffer builders, descriptor allocators, pipeline-cache policy, scene graphs, callback-heavy debug messenger surfaces, upload managers, render-graph abstractions, native window creation, or compositor-specific import policy. Those belong in consumer packages that can make product-specific trade-offs.
+This package intentionally avoids high-level Vulkan ownership abstractions. It provides raw surface/swapchain bindings but does not provide swapchain management, render-pass builders, framebuffer builders, descriptor allocators, pipeline-cache policy, ray tracing pipelines, scene graphs, callback-heavy debug messenger surfaces, upload managers, render-graph abstractions, native window creation, or compositor-specific import policy. Those belong in consumer packages that can make product-specific trade-offs.
 
-Classic render-pass/framebuffer commands and pipeline-cache commands are not part of the renderer-ready target unless already needed as parameter types (for example, `PipelineCache` as a nullable handle passed to `vkCreateGraphicsPipelines`). Prefer `VK_NULL_HANDLE` / zero pipeline cache and dynamic rendering for the current compositor path.
+Classic render-pass/framebuffer commands and pipeline-cache commands are not part of the `renderer` target unless already needed as parameter types (for example, `PipelineCache` as a nullable handle passed to `vkCreateGraphicsPipelines`). Prefer `VK_NULL_HANDLE` / zero pipeline cache and dynamic rendering for the compositor path.
 
 ## Consumer integration checklist
 
