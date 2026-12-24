@@ -1,0 +1,14 @@
+#version 450
+
+// Doubles every value of the storage buffer in place.
+// Build: glslc --target-env=vulkan1.3 double.comp -o double.spv
+
+layout(local_size_x = 64) in;
+
+layout(std430, set = 0, binding = 0) buffer Values {
+    uint values[];
+};
+
+void main() {
+    values[gl_GlobalInvocationID.x] *= 2u;
+}
