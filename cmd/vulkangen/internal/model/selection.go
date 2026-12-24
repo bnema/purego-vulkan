@@ -955,6 +955,10 @@ func (s *selectionState) goTypeFor(decl TypeDecl, seen map[string]bool) (string,
 		return "uint64", false
 	}
 	if decl.Category == "enum" {
+		// 64-bit flag bits match their VkFlags64 mask type.
+		if s.idx.enumGroups[decl.Name].BitWidth == "64" {
+			return "uint64", false
+		}
 		return "int32", false
 	}
 	if decl.Category == "basetype" {

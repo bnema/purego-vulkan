@@ -428,15 +428,15 @@ type SemaphoreWaitFlagBits int32
 
 type SemaphoreWaitFlagBitsKHR = SemaphoreWaitFlagBits
 
-type AccessFlagBits2 int32
+type AccessFlagBits2 uint64
 
 type AccessFlagBits2KHR = AccessFlagBits2
 
-type PipelineStageFlagBits2 int32
+type PipelineStageFlagBits2 uint64
 
 type PipelineStageFlagBits2KHR = PipelineStageFlagBits2
 
-type FormatFeatureFlagBits2 int32
+type FormatFeatureFlagBits2 uint64
 
 type RenderingFlagBits int32
 
