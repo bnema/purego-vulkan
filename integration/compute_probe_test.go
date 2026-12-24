@@ -17,10 +17,7 @@ func TestHardwareCompute(t *testing.T) {
 	if !dev.HasCmdCopyBuffer() || !dev.HasCmdDispatch() {
 		t.Fatalf("BINDING_FAILURE: copy=%t dispatch=%t", dev.HasCmdCopyBuffer(), dev.HasCmdDispatch())
 	}
-	timed := p.timestampValidBits != 0
-	if timed && (!dev.HasCreateQueryPool() || !dev.HasDestroyQueryPool() || !dev.HasCmdResetQueryPool() || !dev.HasCmdWriteTimestamp() || !dev.HasGetQueryPoolResults()) {
-		t.Fatal("BINDING_FAILURE: timestamp query commands missing")
-	}
+	timed := p.timestamps()
 
 	const count = 256
 	const size = vulkan.DeviceSize(count * 4)

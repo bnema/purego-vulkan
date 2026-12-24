@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"os"
 	"runtime"
-	"strings"
 
 	"bnema.dev/purego"
 	"testing"
@@ -16,32 +15,7 @@ import (
 // TestHardwareDMABUFExport checks DMA-BUF image export and timeline semaphore FD export on real devices.
 // Run with PUREGO_VULKAN_HW_PROBE=1; set PUREGO_VULKAN_REQUIRE_POSITIVE=1 to require a successful export.
 func TestHardwareDMABUFExport(t *testing.T) {
-	if os.Getenv("PUREGO_VULKAN_HW_PROBE") != "1" {
-		t.Skip("set PUREGO_VULKAN_HW_PROBE=1")
-	}
-	if err := vulkan.Init(); err != nil {
-		if strings.Contains(err.Error(), "resolve vkGetInstanceProcAddr") || strings.Contains(err.Error(), "dispatch") {
-			t.Fatalf("BINDING_FAILURE: Init: %v", err)
-		}
-		t.Skipf("LOADER_UNAVAILABLE: %v", err)
-	}
-	gd := vulkan.Global()
-	if gd == nil || !gd.HasCreateInstance() {
-		t.Fatal("BINDING_FAILURE: vkCreateInstance missing")
-	}
-	app := cStringBytes("Vulkan hardware probe")
-	ai := vulkan.ApplicationInfo{SType: vulkan.StructureTypeApplicationInfo, ApplicationName: &app[0], ApiVersion: (1 << 22) | (3 << 12)}
-	ci := vulkan.InstanceCreateInfo{SType: vulkan.StructureTypeInstanceCreateInfo, ApplicationInfo: &ai}
-	var instance vulkan.Instance
-	mustResult(t, "CreateInstance", gd.CreateInstance(&ci, nil, &instance))
-	id, err := vulkan.LoadInstanceDispatch(instance)
-	if err != nil {
-		if vulkan.VkDestroyInstance != nil {
-			vulkan.VkDestroyInstance(instance, nil)
-		}
-		t.Fatalf("BINDING_FAILURE: LoadInstanceDispatch: %v", err)
-	}
-	defer id.DestroyInstance(instance, nil)
+	instance, id := newProbeInstance(t)
 	if !id.HasGetPhysicalDeviceFeatures2() || !id.HasGetPhysicalDeviceImageFormatProperties2() {
 		t.Fatalf("BINDING_FAILURE: capability query dispatch missing: features2=%t imageFormat2=%t", id.HasGetPhysicalDeviceFeatures2(), id.HasGetPhysicalDeviceImageFormatProperties2())
 	}
@@ -179,21 +153,8 @@ func TestHardwareDMABUFExport(t *testing.T) {
 			t.Logf("UNSUPPORTED %s: CreateDevice timeline/extensions: %s", label, vulkan.ResultString(result))
 			continue
 		}
-		dd, err := vulkan.LoadDeviceDispatch(id, device)
+		dd, err := loadDeviceDispatch(id, device)
 		if err != nil {
-			// A partially loaded dispatch cannot destroy the device; resolve the core
-			// command independently through the instance's vkGetDeviceProcAddr.
-			if !id.HasGetDeviceProcAddr() {
-				t.Fatalf("BINDING_FAILURE: cannot destroy device after LoadDeviceDispatch: %v", err)
-			}
-			name := cStringBytes("vkDestroyDevice")
-			addr := id.GetDeviceProcAddr(device, &name[0])
-			if addr == 0 {
-				t.Fatalf("BINDING_FAILURE: vkDestroyDevice missing after LoadDeviceDispatch: %v", err)
-			}
-			var destroy func(vulkan.Device, *vulkan.AllocationCallbacks)
-			purego.RegisterFunc(&destroy, uintptr(addr))
-			destroy(device, nil)
 			t.Fatalf("BINDING_FAILURE: LoadDeviceDispatch: %v", err)
 		}
 		func() {
@@ -210,7 +171,7 @@ func TestHardwareDMABUFExport(t *testing.T) {
 			getSem := vulkan.SemaphoreGetFdInfoKHR{SType: vulkan.StructureTypeSemaphoreGetFDInfoKHR, Semaphore: sem, HandleType: vulkan.ExternalSemaphoreHandleTypeOpaqueFDBit}
 			var semFD int32 = -1
 			mustResult(t, "GetSemaphoreFdKHR timeline OPAQUE_FD", dd.GetSemaphoreFdKHR(device, &getSem, &semFD))
-			defer os.NewFile(uintptr(semFD), "timeline-opaque-fd").Close()
+			defer closeFD(t, semFD, "timeline-opaque-fd")
 			t.Logf("%s: timeline OPAQUE_FD export OK (fd=%d; syncobj identity NOT established)", label, semFD)
 			exported := false
 			for _, mod := range exportable {
@@ -249,7 +210,7 @@ func TestHardwareDMABUFExport(t *testing.T) {
 					get := vulkan.MemoryGetFdInfoKHR{SType: vulkan.StructureTypeMemoryGetFDInfoKHR, Memory: mem, HandleType: vulkan.ExternalMemoryHandleTypeDMABUFBitEXT}
 					var fd int32 = -1
 					mustResult(t, "GetMemoryFdKHR DMA_BUF", dd.GetMemoryFdKHR(device, &get, &fd))
-					defer os.NewFile(uintptr(fd), "dmabuf").Close()
+					defer closeFD(t, fd, "dmabuf")
 					p := vulkan.ImageDrmFormatModifierPropertiesEXT{SType: vulkan.StructureTypeImageDRMFormatModifierPropertiesEXT}
 					mustResult(t, "GetImageDrmFormatModifierPropertiesEXT", dd.GetImageDrmFormatModifierPropertiesEXT(device, image, &p))
 					t.Logf("%s: DMA-BUF B8G8R8A8_UNORM modifier=0x%x fd=%d exported", label, p.DrmFormatModifier, fd)
@@ -271,6 +232,13 @@ func TestHardwareDMABUFExport(t *testing.T) {
 	}
 	t.Logf("positive hardware export devices: %d", passed)
 }
+func closeFD(t *testing.T, fd int32, name string) {
+	t.Helper()
+	if err := os.NewFile(uintptr(fd), name).Close(); err != nil {
+		t.Errorf("close %s: %v", name, err)
+	}
+}
+
 func contains(items []string, needle string) bool {
 	for _, s := range items {
 		if s == needle {

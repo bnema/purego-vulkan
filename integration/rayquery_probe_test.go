@@ -101,7 +101,7 @@ func TestHardwareRayQuery(t *testing.T) {
 	}
 	dev.UpdateDescriptorSets(p.device, uint32(len(writes)), &writes[0], 0, nil)
 
-	timed := p.timestampValidBits != 0 && dev.HasCreateQueryPool() && dev.HasCmdWriteTimestamp()
+	timed := p.timestamps()
 	var queries vulkan.QueryPool
 	if timed {
 		info := vulkan.QueryPoolCreateInfo{SType: vulkan.StructureTypeQueryPoolCreateInfo, QueryType: vulkan.QueryTypeTimestamp, QueryCount: 2}

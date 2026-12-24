@@ -2,12 +2,14 @@ package integration_test
 
 import (
 	"encoding/binary"
+	"fmt"
 	"os"
 	"runtime"
 	"strings"
 	"testing"
 	"unsafe"
 
+	"bnema.dev/purego"
 	"bnema.dev/purego-vulkan/vulkan"
 )
 
@@ -26,10 +28,10 @@ type gpuProbe struct {
 	timestampValidBits uint32
 }
 
-// newGPUProbe applies the hardware probe switches, creates a Vulkan 1.3
-// instance and selects the discrete GPU. To run under the validation layer, set
+// newProbeInstance applies the hardware probe switches and creates the Vulkan
+// 1.3 instance the probes use. To run under the validation layer, set
 // VK_INSTANCE_LAYERS=VK_LAYER_KHRONOS_validation.
-func newGPUProbe(t *testing.T) *gpuProbe {
+func newProbeInstance(t *testing.T) (vulkan.Instance, *vulkan.InstanceDispatch) {
 	t.Helper()
 	if os.Getenv("PUREGO_VULKAN_HW_PROBE") != "1" {
 		t.Skip("set PUREGO_VULKAN_HW_PROBE=1")
@@ -44,11 +46,17 @@ func newGPUProbe(t *testing.T) *gpuProbe {
 	if global == nil || !global.HasCreateInstance() {
 		t.Fatal("BINDING_FAILURE: vkCreateInstance missing")
 	}
-	name := cStringBytes("Vulkan GPU probe")
-	app := vulkan.ApplicationInfo{SType: vulkan.StructureTypeApplicationInfo, ApplicationName: &name[0], ApiVersion: (1 << 22) | (3 << 12)}
+	name := cStringBytes("Vulkan hardware probe")
+	app := vulkan.ApplicationInfo{SType: vulkan.StructureTypeApplicationInfo, ApplicationName: &name[0], ApiVersion: vulkan.MakeVersion(1, 3, 0)}
 	info := vulkan.InstanceCreateInfo{SType: vulkan.StructureTypeInstanceCreateInfo, ApplicationInfo: &app}
 	var instance vulkan.Instance
-	mustResult(t, "CreateInstance", global.CreateInstance(&info, nil, &instance))
+	result := global.CreateInstance(&info, nil, &instance)
+	runtime.KeepAlive(name)
+	// A loader without a usable driver: nothing to probe.
+	if result == vulkan.ErrorIncompatibleDriver {
+		unsupportedProbe(t, "no Vulkan 1.3 driver: "+vulkan.ResultString(result))
+	}
+	mustResult(t, "CreateInstance", result)
 	dispatch, err := vulkan.LoadInstanceDispatch(instance)
 	if err != nil {
 		if vulkan.VkDestroyInstance != nil {
@@ -57,19 +65,64 @@ func newGPUProbe(t *testing.T) *gpuProbe {
 		t.Fatalf("BINDING_FAILURE: LoadInstanceDispatch: %v", err)
 	}
 	t.Cleanup(func() { dispatch.DestroyInstance(instance, nil) })
+	return instance, dispatch
+}
 
+// newGPUProbe creates an instance and selects the first discrete GPU supporting
+// Vulkan 1.3.
+func newGPUProbe(t *testing.T) *gpuProbe {
+	t.Helper()
+	instance, dispatch := newProbeInstance(t)
 	p := &gpuProbe{t: t, instance: dispatch}
 	for _, phys := range enumeratePhysicalDevices(t, dispatch, instance) {
 		var properties vulkan.PhysicalDeviceProperties
 		dispatch.GetPhysicalDeviceProperties(phys, &properties)
-		if properties.DeviceType == vulkan.PhysicalDeviceTypeDiscreteGpu {
+		if properties.DeviceType == vulkan.PhysicalDeviceTypeDiscreteGpu && properties.ApiVersion >= vulkan.MakeVersion(1, 3, 0) {
 			p.phys, p.properties = phys, properties
 			t.Logf("GPU: %s", fixedCString(properties.DeviceName[:]))
 			return p
 		}
 	}
-	unsupportedProbe(t, "no discrete GPU")
+	unsupportedProbe(t, "no discrete GPU with Vulkan 1.3")
 	return nil
+}
+
+// loadDeviceDispatch loads the dispatch table of device. On failure it destroys
+// the device before returning the error.
+func loadDeviceDispatch(instance *vulkan.InstanceDispatch, device vulkan.Device) (*vulkan.DeviceDispatch, error) {
+	dispatch, err := vulkan.LoadDeviceDispatch(instance, device)
+	if err == nil {
+		return dispatch, nil
+	}
+	// A partially loaded dispatch is not returned, so resolve the destructor
+	// through the instance's vkGetDeviceProcAddr.
+	if !instance.HasGetDeviceProcAddr() {
+		return nil, fmt.Errorf("%w (device leaked: vkGetDeviceProcAddr missing)", err)
+	}
+	name := cStringBytes("vkDestroyDevice")
+	address := instance.GetDeviceProcAddr(device, &name[0])
+	runtime.KeepAlive(name)
+	if address == 0 {
+		return nil, fmt.Errorf("%w (device leaked: vkDestroyDevice missing)", err)
+	}
+	var destroy func(vulkan.Device, *vulkan.AllocationCallbacks)
+	purego.RegisterFunc(&destroy, uintptr(address))
+	destroy(device, nil)
+	return nil, err
+}
+
+// timestamps reports whether the queue supports timestamps, and fails if it does
+// but a query command is missing.
+func (p *gpuProbe) timestamps() bool {
+	p.t.Helper()
+	if p.timestampValidBits == 0 {
+		return false
+	}
+	dev := p.dev
+	if !dev.HasCreateQueryPool() || !dev.HasDestroyQueryPool() || !dev.HasCmdResetQueryPool() || !dev.HasCmdWriteTimestamp() || !dev.HasGetQueryPoolResults() {
+		p.t.Fatal("BINDING_FAILURE: timestamp query commands missing")
+	}
+	return true
 }
 
 // openDevice creates a device with one queue supporting compute. features is
@@ -109,7 +162,7 @@ func (p *gpuProbe) openDevice(extensions []string, features unsafe.Pointer) {
 	}
 	mustResult(t, "CreateDevice", p.instance.CreateDevice(p.phys, &info, nil, &p.device))
 	runtime.KeepAlive(names)
-	dev, err := vulkan.LoadDeviceDispatch(p.instance, p.device)
+	dev, err := loadDeviceDispatch(p.instance, p.device)
 	if err != nil {
 		t.Fatalf("BINDING_FAILURE: LoadDeviceDispatch: %v", err)
 	}
