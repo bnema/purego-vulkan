@@ -711,6 +711,7 @@ func (s *selectionState) aliasConstantsFor(targetName string) []EnumDecl {
 			aliases = append(aliases, enum)
 		}
 	}
+	slices.SortFunc(aliases, func(a, b EnumDecl) int { return strings.Compare(a.Name, b.Name) })
 	return aliases
 }
 
