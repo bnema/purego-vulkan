@@ -3,17 +3,15 @@ package loader
 import (
 	"errors"
 	"fmt"
-
-	"bnema.dev/purego"
 )
 
-// SharedLibrary is a dlopen handle paired with the path that succeeded.
+// SharedLibrary is a shared library handle paired with the path that succeeded.
 type SharedLibrary struct {
 	Handle uintptr
 	Path   string
 }
 
-// OpenFunc opens a shared library path with a dlopen mode.
+// OpenFunc opens a shared library path with a platform open mode.
 type OpenFunc func(path string, mode int) (uintptr, error)
 
 // LookupFunc resolves a symbol address from a shared library handle.
@@ -21,21 +19,6 @@ type LookupFunc func(handle uintptr, symbol string) (uintptr, error)
 
 // CloseFunc closes a shared library handle.
 type CloseFunc func(handle uintptr) error
-
-// PuregoOpen opens a shared library through bnema.dev/purego.
-func PuregoOpen(path string, mode int) (uintptr, error) {
-	return purego.Dlopen(path, mode)
-}
-
-// PuregoLookup resolves a shared library symbol through bnema.dev/purego.
-func PuregoLookup(handle uintptr, symbol string) (uintptr, error) {
-	return purego.Dlsym(handle, symbol)
-}
-
-// PuregoClose closes a shared library through bnema.dev/purego.
-func PuregoClose(handle uintptr) error {
-	return purego.Dlclose(handle)
-}
 
 // Open tries each candidate in order and returns the first successfully opened
 // shared library.
@@ -52,7 +35,7 @@ func Open(candidates []string, open OpenFunc) (SharedLibrary, error) {
 		if candidate == "" {
 			continue
 		}
-		handle, err := open(candidate, purego.RTLD_NOW|purego.RTLD_GLOBAL)
+		handle, err := open(candidate, defaultOpenMode)
 		if err == nil {
 			return SharedLibrary{Handle: handle, Path: candidate}, nil
 		}

@@ -3,8 +3,6 @@ package vulkan
 import (
 	"errors"
 	"fmt"
-	"os"
-	"path/filepath"
 	"sync"
 
 	"bnema.dev/purego-vulkan/internal/capi"
@@ -115,14 +113,7 @@ func vulkanLoaderCandidates(explicit string) []string {
 	if explicit != "" {
 		candidates = append(candidates, explicit)
 	}
-	if sdk := os.Getenv("VULKAN_SDK"); sdk != "" {
-		candidates = append(candidates,
-			filepath.Join(sdk, "lib", "libvulkan.so.1"),
-			filepath.Join(sdk, "lib", "libvulkan.so"),
-		)
-	}
-	candidates = append(candidates, "libvulkan.so.1", "libvulkan.so")
-	return candidates
+	return append(candidates, defaultLoaderCandidates()...)
 }
 
 func setRuntimeHooksForTest(h runtimeHooks) {
