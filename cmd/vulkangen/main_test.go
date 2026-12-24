@@ -21,6 +21,7 @@ func TestGenerationProfilesEmitCompilablePackages(t *testing.T) {
 		{name: "default", profile: ""},
 		{name: string(overrides.ProfileRenderer), profile: string(overrides.ProfileRenderer)},
 		{name: string(overrides.ProfileWSI), profile: string(overrides.ProfileWSI)},
+		{name: string(overrides.ProfileGame), profile: string(overrides.ProfileGame)},
 		{name: string(overrides.ProfileComplete), profile: string(overrides.ProfileComplete)},
 	}
 	for _, tt := range tests {

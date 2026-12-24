@@ -123,6 +123,81 @@ var RequiredExtensions = []string{
 	"VK_KHR_global_priority",
 }
 
+// gameCommands, gameExtensions and gameRootTypes are what the game profile adds
+// to the WSI profile.
+var gameCommands = []string{
+	// Buffer copies.
+	"vkCmdCopyBuffer",
+	"vkCmdFillBuffer",
+	"vkCmdUpdateBuffer",
+	// Dynamic state.
+	"vkCmdSetViewport",
+	"vkCmdSetScissor",
+	"vkCmdSetViewportWithCount",
+	"vkCmdSetScissorWithCount",
+	"vkCmdSetCullMode",
+	"vkCmdSetFrontFace",
+	"vkCmdSetPrimitiveTopology",
+	"vkCmdSetDepthTestEnable",
+	"vkCmdSetDepthWriteEnable",
+	"vkCmdSetDepthCompareOp",
+	"vkCmdSetDepthBias",
+	"vkCmdSetDepthBiasEnable",
+	// Compute and indirect draws.
+	"vkCreateComputePipelines",
+	"vkCmdDispatch",
+	"vkCmdDispatchIndirect",
+	"vkCmdDrawIndirect",
+	"vkCmdDrawIndexedIndirect",
+	"vkCmdDrawIndirectCount",
+	"vkCmdDrawIndexedIndirectCount",
+	// Pipeline cache and timing.
+	"vkCreatePipelineCache",
+	"vkDestroyPipelineCache",
+	"vkGetPipelineCacheData",
+	"vkCreateQueryPool",
+	"vkDestroyQueryPool",
+	"vkGetQueryPoolResults",
+	"vkCmdResetQueryPool",
+	"vkResetQueryPool",
+	"vkCmdWriteTimestamp",
+	"vkCmdWriteTimestamp2",
+	// Buffer memory and physical device queries.
+	"vkGetBufferDeviceAddress",
+	"vkGetBufferMemoryRequirements2",
+	"vkBindBufferMemory2",
+	"vkGetPhysicalDeviceFormatProperties",
+	"vkGetPhysicalDeviceFeatures",
+	// Pools and fences.
+	"vkResetCommandPool",
+	"vkResetDescriptorPool",
+	"vkFreeDescriptorSets",
+	"vkGetFenceStatus",
+}
+
+var gameExtensions = []string{
+	"VK_KHR_deferred_host_operations",
+	"VK_KHR_acceleration_structure",
+	"VK_KHR_ray_query",
+}
+
+// gameRootTypes are structs that no selected command takes by type, such as
+// pNext chain members and indirect buffer layouts.
+var gameRootTypes = []string{
+	"VkPhysicalDeviceVulkan11Features",
+	"VkPhysicalDeviceVulkan12Features",
+	"VkPhysicalDeviceVulkan13Features",
+	"VkDescriptorSetLayoutBindingFlagsCreateInfo",
+	"VkDescriptorSetVariableDescriptorCountAllocateInfo",
+	"VkDrawIndirectCommand",
+	"VkDrawIndexedIndirectCommand",
+	"VkDispatchIndirectCommand",
+	"VkMemoryAllocateFlagsInfo",
+	"VkPipelineRenderingCreateInfo",
+	"VkAccelerationStructureInstanceKHR",
+	"VkWriteDescriptorSetAccelerationStructureKHR",
+}
+
 var CommandOverrides = map[string]model.CommandOverride{
 	"vkEnumerateInstanceVersion": {Optional: true},
 	"vkGetDeviceProcAddr":        {Dispatch: model.DispatchInstance},
@@ -143,6 +218,7 @@ type Profile string
 const (
 	ProfileRenderer Profile = "renderer"
 	ProfileWSI      Profile = "wsi"
+	ProfileGame     Profile = "game"
 	ProfileComplete Profile = "complete"
 )
 
@@ -156,6 +232,8 @@ func SelectionForProfile(reg *model.Registry, profile Profile) (model.SelectionC
 		return rendererSelection(), nil
 	case ProfileWSI:
 		return wsiSelection(), nil
+	case ProfileGame:
+		return gameSelection(), nil
 	case ProfileComplete:
 		if reg == nil {
 			return model.SelectionConfig{}, fmt.Errorf("complete profile requires a registry")
@@ -209,6 +287,21 @@ func wsiSelection() model.SelectionConfig {
 		"VK_KHR_xlib_surface",
 		"VK_KHR_timeline_semaphore",
 	)
+	return cfg
+}
+
+// gameSelection extends the WSI profile. Its commands are optional so that a
+// driver lacking some of them, ray tracing in particular, still loads.
+func gameSelection() model.SelectionConfig {
+	cfg := wsiSelection()
+	cfg.Commands = append(cfg.Commands, gameCommands...)
+	for _, name := range gameCommands {
+		override := cfg.CommandOverrides[name]
+		override.Optional = true
+		cfg.CommandOverrides[name] = override
+	}
+	cfg.Extensions = append(cfg.Extensions, gameExtensions...)
+	cfg.RootTypes = append(cfg.RootTypes, gameRootTypes...)
 	return cfg
 }
 

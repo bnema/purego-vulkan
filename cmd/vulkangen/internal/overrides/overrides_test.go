@@ -80,6 +80,129 @@ func TestWSIProfileSelectsLinuxPresentationAndReadbackSurface(t *testing.T) {
 	}
 }
 
+func TestGameProfileExtendsWSIWithOptionalCommands(t *testing.T) {
+	reg := parsePinnedRegistry(t)
+	selectProfile := func(profile overrides.Profile) *model.SelectedRegistry {
+		cfg, err := overrides.SelectionForProfile(reg, profile)
+		if err != nil {
+			t.Fatalf("SelectionForProfile(%s) error = %v", profile, err)
+		}
+		sel, err := model.Select(reg, cfg)
+		if err != nil {
+			t.Fatalf("Select(%s) error = %v", profile, err)
+		}
+		return sel
+	}
+	wsi := selectProfile(overrides.ProfileWSI)
+	game := selectProfile(overrides.ProfileGame)
+
+	for _, want := range wsi.Commands {
+		got := game.CommandByName(want.Name)
+		if got == nil {
+			t.Errorf("game profile missing WSI command %s", want.Name)
+		} else if got.Optional != want.Optional || got.Dispatch != want.Dispatch {
+			t.Errorf("game command %s optional = %t, dispatch = %s; WSI has %t, %s",
+				want.Name, got.Optional, got.Dispatch, want.Optional, want.Dispatch)
+		}
+	}
+	for _, want := range wsi.Types {
+		if game.TypeByName(want.Name) == nil {
+			t.Errorf("game profile missing WSI type %s", want.Name)
+		}
+	}
+	for _, want := range wsi.Extensions {
+		if game.ExtensionByName(want.Name) == nil {
+			t.Errorf("game profile missing WSI extension %s", want.Name)
+		}
+	}
+	for _, cmd := range game.Commands {
+		if wsi.CommandByName(cmd.Name) == nil && !cmd.Optional {
+			t.Errorf("new game command %s optional = false", cmd.Name)
+		}
+	}
+
+	for _, name := range []string{
+		// Buffer copies.
+		"vkCmdCopyBuffer",
+		"vkCmdFillBuffer",
+		"vkCmdUpdateBuffer",
+		// Dynamic state.
+		"vkCmdSetViewport",
+		"vkCmdSetScissor",
+		"vkCmdSetViewportWithCount",
+		"vkCmdSetScissorWithCount",
+		"vkCmdSetCullMode",
+		"vkCmdSetFrontFace",
+		"vkCmdSetPrimitiveTopology",
+		"vkCmdSetDepthTestEnable",
+		"vkCmdSetDepthWriteEnable",
+		"vkCmdSetDepthCompareOp",
+		"vkCmdSetDepthBias",
+		"vkCmdSetDepthBiasEnable",
+		// Compute and indirect draws.
+		"vkCreateComputePipelines",
+		"vkCmdDispatch",
+		"vkCmdDispatchIndirect",
+		"vkCmdDrawIndirect",
+		"vkCmdDrawIndexedIndirect",
+		"vkCmdDrawIndirectCount",
+		"vkCmdDrawIndexedIndirectCount",
+		// Pipeline cache and timing.
+		"vkCreatePipelineCache",
+		"vkDestroyPipelineCache",
+		"vkGetPipelineCacheData",
+		"vkCreateQueryPool",
+		"vkDestroyQueryPool",
+		"vkGetQueryPoolResults",
+		"vkCmdResetQueryPool",
+		"vkResetQueryPool",
+		"vkCmdWriteTimestamp",
+		"vkCmdWriteTimestamp2",
+		// Buffer memory and physical device queries.
+		"vkGetBufferDeviceAddress",
+		"vkGetBufferMemoryRequirements2",
+		"vkBindBufferMemory2",
+		"vkGetPhysicalDeviceFormatProperties",
+		"vkGetPhysicalDeviceFeatures",
+		// Pools and fences.
+		"vkResetCommandPool",
+		"vkResetDescriptorPool",
+		"vkFreeDescriptorSets",
+		"vkGetFenceStatus",
+	} {
+		if game.CommandByName(name) == nil {
+			t.Errorf("game profile missing command %s", name)
+		}
+	}
+	for _, name := range []string{
+		"VK_KHR_deferred_host_operations",
+		"VK_KHR_acceleration_structure",
+		"VK_KHR_ray_query",
+	} {
+		if game.ExtensionByName(name) == nil {
+			t.Errorf("game profile missing extension %s", name)
+		}
+	}
+	for _, name := range []string{
+		"VkPhysicalDeviceVulkan11Features",
+		"VkPhysicalDeviceVulkan12Features",
+		"VkPhysicalDeviceVulkan13Features",
+		"VkDescriptorSetLayoutBindingFlagsCreateInfo",
+		"VkDescriptorSetVariableDescriptorCountAllocateInfo",
+		"VkDrawIndirectCommand",
+		"VkDrawIndexedIndirectCommand",
+		"VkDispatchIndirectCommand",
+		"VkMemoryAllocateFlagsInfo",
+		"VkPipelineRenderingCreateInfo",
+		"VkAccelerationStructureInstanceKHR",
+		"VkWriteDescriptorSetAccelerationStructureKHR",
+	} {
+		if game.TypeByName(name) == nil {
+			t.Errorf("game profile missing type %s", name)
+		}
+	}
+}
+
 func TestCompleteProfileSelectsPinnedRegistryCommandCoverageAsOptionalExpansion(t *testing.T) {
 	reg := parsePinnedRegistry(t)
 	cfg, err := overrides.SelectionForProfile(reg, overrides.ProfileComplete)
