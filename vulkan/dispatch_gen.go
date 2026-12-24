@@ -72,6 +72,8 @@ type instanceDispatchProcs struct {
 	GetPhysicalDeviceProperties                      uintptr
 	GetPhysicalDeviceQueueFamilyProperties           uintptr
 	GetPhysicalDeviceMemoryProperties                uintptr
+	GetPhysicalDeviceFeatures                        uintptr
+	GetPhysicalDeviceFormatProperties                uintptr
 	CreateDevice                                     uintptr
 	EnumerateDeviceExtensionProperties               uintptr
 	DestroySurfaceKHR                                uintptr
@@ -119,6 +121,8 @@ func (d *InstanceDispatch) commandPointers() map[string]any {
 		"vkGetPhysicalDeviceProperties":                      &d.fp.GetPhysicalDeviceProperties,
 		"vkGetPhysicalDeviceQueueFamilyProperties":           &d.fp.GetPhysicalDeviceQueueFamilyProperties,
 		"vkGetPhysicalDeviceMemoryProperties":                &d.fp.GetPhysicalDeviceMemoryProperties,
+		"vkGetPhysicalDeviceFeatures":                        &d.fp.GetPhysicalDeviceFeatures,
+		"vkGetPhysicalDeviceFormatProperties":                &d.fp.GetPhysicalDeviceFormatProperties,
 		"vkCreateDevice":                                     &d.fp.CreateDevice,
 		"vkEnumerateDeviceExtensionProperties":               &d.fp.EnumerateDeviceExtensionProperties,
 		"vkDestroySurfaceKHR":                                &d.fp.DestroySurfaceKHR,
@@ -192,6 +196,20 @@ func (d *InstanceDispatch) HasGetPhysicalDeviceMemoryProperties() bool {
 }
 func (d *InstanceDispatch) GetPhysicalDeviceMemoryProperties(a0 PhysicalDevice, a1 *PhysicalDeviceMemoryProperties) {
 	purego.Syscall6(d.fp.GetPhysicalDeviceMemoryProperties, uintptr(a0), uintptr(unsafe.Pointer(a1)), 0, 0, 0, 0)
+}
+
+func (d *InstanceDispatch) HasGetPhysicalDeviceFeatures() bool {
+	return d.fp.GetPhysicalDeviceFeatures != 0
+}
+func (d *InstanceDispatch) GetPhysicalDeviceFeatures(a0 PhysicalDevice, a1 *PhysicalDeviceFeatures) {
+	purego.Syscall6(d.fp.GetPhysicalDeviceFeatures, uintptr(a0), uintptr(unsafe.Pointer(a1)), 0, 0, 0, 0)
+}
+
+func (d *InstanceDispatch) HasGetPhysicalDeviceFormatProperties() bool {
+	return d.fp.GetPhysicalDeviceFormatProperties != 0
+}
+func (d *InstanceDispatch) GetPhysicalDeviceFormatProperties(a0 PhysicalDevice, a1 Format, a2 *FormatProperties) {
+	purego.Syscall6(d.fp.GetPhysicalDeviceFormatProperties, uintptr(a0), uintptr(a1), uintptr(unsafe.Pointer(a2)), 0, 0, 0)
 }
 
 func (d *InstanceDispatch) HasCreateDevice() bool { return d.fp.CreateDevice != 0 }
@@ -427,114 +445,174 @@ func (d *InstanceDispatch) SubmitDebugUtilsMessageEXT(a0 Instance, a1 DebugUtils
 }
 
 type deviceDispatchProcs struct {
-	DestroyDevice                          uintptr
-	GetDeviceQueue                         uintptr
-	QueueSubmit                            uintptr
-	QueueWaitIdle                          uintptr
-	DeviceWaitIdle                         uintptr
-	AllocateMemory                         uintptr
-	FreeMemory                             uintptr
-	MapMemory                              uintptr
-	UnmapMemory                            uintptr
-	FlushMappedMemoryRanges                uintptr
-	InvalidateMappedMemoryRanges           uintptr
-	GetBufferMemoryRequirements            uintptr
-	BindBufferMemory                       uintptr
-	GetImageMemoryRequirements             uintptr
-	BindImageMemory                        uintptr
-	CreateFence                            uintptr
-	DestroyFence                           uintptr
-	ResetFences                            uintptr
-	WaitForFences                          uintptr
-	CreateSemaphore                        uintptr
-	DestroySemaphore                       uintptr
-	CreateBuffer                           uintptr
-	DestroyBuffer                          uintptr
-	CreateImage                            uintptr
-	DestroyImage                           uintptr
-	GetImageSubresourceLayout              uintptr
-	CreateImageView                        uintptr
-	DestroyImageView                       uintptr
-	CreateShaderModule                     uintptr
-	DestroyShaderModule                    uintptr
-	CreateGraphicsPipelines                uintptr
-	DestroyPipeline                        uintptr
-	CreatePipelineLayout                   uintptr
-	DestroyPipelineLayout                  uintptr
-	CreateSampler                          uintptr
-	DestroySampler                         uintptr
-	CreateDescriptorSetLayout              uintptr
-	DestroyDescriptorSetLayout             uintptr
-	CreateDescriptorPool                   uintptr
-	DestroyDescriptorPool                  uintptr
-	AllocateDescriptorSets                 uintptr
-	UpdateDescriptorSets                   uintptr
-	CreateCommandPool                      uintptr
-	DestroyCommandPool                     uintptr
-	AllocateCommandBuffers                 uintptr
-	FreeCommandBuffers                     uintptr
-	BeginCommandBuffer                     uintptr
-	EndCommandBuffer                       uintptr
-	ResetCommandBuffer                     uintptr
-	CmdBindPipeline                        uintptr
-	CmdBindDescriptorSets                  uintptr
-	CmdBindIndexBuffer                     uintptr
-	CmdBindVertexBuffers                   uintptr
-	CmdDraw                                uintptr
-	CmdDrawIndexed                         uintptr
-	CmdCopyImage                           uintptr
-	CmdBlitImage                           uintptr
-	CmdCopyBufferToImage                   uintptr
-	CmdCopyImageToBuffer                   uintptr
-	CmdClearColorImage                     uintptr
-	CmdPipelineBarrier                     uintptr
-	CmdPushConstants                       uintptr
-	CreateSwapchainKHR                     uintptr
-	DestroySwapchainKHR                    uintptr
-	GetSwapchainImagesKHR                  uintptr
-	AcquireNextImageKHR                    uintptr
-	QueuePresentKHR                        uintptr
-	GetMemoryFdKHR                         uintptr
-	GetMemoryFdPropertiesKHR               uintptr
-	GetSemaphoreFdKHR                      uintptr
-	ImportSemaphoreFdKHR                   uintptr
-	BindBufferMemory2KHR                   uintptr
-	BindImageMemory2                       uintptr
-	BindImageMemory2KHR                    uintptr
-	GetDeviceGroupPresentCapabilitiesKHR   uintptr
-	GetDeviceGroupSurfacePresentModesKHR   uintptr
-	AcquireNextImage2KHR                   uintptr
-	GetBufferMemoryRequirements2KHR        uintptr
-	GetImageMemoryRequirements2            uintptr
-	GetImageMemoryRequirements2KHR         uintptr
-	GetImageSparseMemoryRequirements2KHR   uintptr
-	SetDebugUtilsObjectNameEXT             uintptr
-	SetDebugUtilsObjectTagEXT              uintptr
-	QueueBeginDebugUtilsLabelEXT           uintptr
-	QueueEndDebugUtilsLabelEXT             uintptr
-	QueueInsertDebugUtilsLabelEXT          uintptr
-	CmdBeginDebugUtilsLabelEXT             uintptr
-	CmdEndDebugUtilsLabelEXT               uintptr
-	CmdInsertDebugUtilsLabelEXT            uintptr
-	GetSemaphoreCounterValue               uintptr
-	GetSemaphoreCounterValueKHR            uintptr
-	WaitSemaphores                         uintptr
-	WaitSemaphoresKHR                      uintptr
-	SignalSemaphore                        uintptr
-	SignalSemaphoreKHR                     uintptr
-	GetImageDrmFormatModifierPropertiesEXT uintptr
-	CmdSetEvent2KHR                        uintptr
-	CmdResetEvent2KHR                      uintptr
-	CmdWaitEvents2KHR                      uintptr
-	CmdPipelineBarrier2                    uintptr
-	CmdPipelineBarrier2KHR                 uintptr
-	QueueSubmit2                           uintptr
-	QueueSubmit2KHR                        uintptr
-	CmdWriteTimestamp2KHR                  uintptr
-	CmdBeginRendering                      uintptr
-	CmdBeginRenderingKHR                   uintptr
-	CmdEndRendering                        uintptr
-	CmdEndRenderingKHR                     uintptr
+	DestroyDevice                                  uintptr
+	GetDeviceQueue                                 uintptr
+	QueueSubmit                                    uintptr
+	QueueWaitIdle                                  uintptr
+	DeviceWaitIdle                                 uintptr
+	AllocateMemory                                 uintptr
+	FreeMemory                                     uintptr
+	MapMemory                                      uintptr
+	UnmapMemory                                    uintptr
+	FlushMappedMemoryRanges                        uintptr
+	InvalidateMappedMemoryRanges                   uintptr
+	GetBufferMemoryRequirements                    uintptr
+	BindBufferMemory                               uintptr
+	GetImageMemoryRequirements                     uintptr
+	BindImageMemory                                uintptr
+	CreateFence                                    uintptr
+	DestroyFence                                   uintptr
+	ResetFences                                    uintptr
+	GetFenceStatus                                 uintptr
+	WaitForFences                                  uintptr
+	CreateSemaphore                                uintptr
+	DestroySemaphore                               uintptr
+	CreateQueryPool                                uintptr
+	DestroyQueryPool                               uintptr
+	GetQueryPoolResults                            uintptr
+	ResetQueryPool                                 uintptr
+	CreateBuffer                                   uintptr
+	DestroyBuffer                                  uintptr
+	CreateImage                                    uintptr
+	DestroyImage                                   uintptr
+	GetImageSubresourceLayout                      uintptr
+	CreateImageView                                uintptr
+	DestroyImageView                               uintptr
+	CreateShaderModule                             uintptr
+	DestroyShaderModule                            uintptr
+	CreatePipelineCache                            uintptr
+	DestroyPipelineCache                           uintptr
+	GetPipelineCacheData                           uintptr
+	CreateGraphicsPipelines                        uintptr
+	CreateComputePipelines                         uintptr
+	DestroyPipeline                                uintptr
+	CreatePipelineLayout                           uintptr
+	DestroyPipelineLayout                          uintptr
+	CreateSampler                                  uintptr
+	DestroySampler                                 uintptr
+	CreateDescriptorSetLayout                      uintptr
+	DestroyDescriptorSetLayout                     uintptr
+	CreateDescriptorPool                           uintptr
+	DestroyDescriptorPool                          uintptr
+	ResetDescriptorPool                            uintptr
+	AllocateDescriptorSets                         uintptr
+	FreeDescriptorSets                             uintptr
+	UpdateDescriptorSets                           uintptr
+	CreateCommandPool                              uintptr
+	DestroyCommandPool                             uintptr
+	ResetCommandPool                               uintptr
+	AllocateCommandBuffers                         uintptr
+	FreeCommandBuffers                             uintptr
+	BeginCommandBuffer                             uintptr
+	EndCommandBuffer                               uintptr
+	ResetCommandBuffer                             uintptr
+	CmdBindPipeline                                uintptr
+	CmdSetViewport                                 uintptr
+	CmdSetScissor                                  uintptr
+	CmdSetDepthBias                                func(CommandBuffer, float32, float32, float32)
+	CmdBindDescriptorSets                          uintptr
+	CmdBindIndexBuffer                             uintptr
+	CmdBindVertexBuffers                           uintptr
+	CmdDraw                                        uintptr
+	CmdDrawIndexed                                 uintptr
+	CmdDrawIndirect                                uintptr
+	CmdDrawIndexedIndirect                         uintptr
+	CmdDispatch                                    uintptr
+	CmdDispatchIndirect                            uintptr
+	CmdCopyBuffer                                  uintptr
+	CmdCopyImage                                   uintptr
+	CmdBlitImage                                   uintptr
+	CmdCopyBufferToImage                           uintptr
+	CmdCopyImageToBuffer                           uintptr
+	CmdUpdateBuffer                                uintptr
+	CmdFillBuffer                                  uintptr
+	CmdClearColorImage                             uintptr
+	CmdPipelineBarrier                             uintptr
+	CmdResetQueryPool                              uintptr
+	CmdWriteTimestamp                              uintptr
+	CmdPushConstants                               uintptr
+	CreateSwapchainKHR                             uintptr
+	DestroySwapchainKHR                            uintptr
+	GetSwapchainImagesKHR                          uintptr
+	AcquireNextImageKHR                            uintptr
+	QueuePresentKHR                                uintptr
+	GetMemoryFdKHR                                 uintptr
+	GetMemoryFdPropertiesKHR                       uintptr
+	GetSemaphoreFdKHR                              uintptr
+	ImportSemaphoreFdKHR                           uintptr
+	BindBufferMemory2                              uintptr
+	BindBufferMemory2KHR                           uintptr
+	BindImageMemory2                               uintptr
+	BindImageMemory2KHR                            uintptr
+	GetDeviceGroupPresentCapabilitiesKHR           uintptr
+	GetDeviceGroupSurfacePresentModesKHR           uintptr
+	AcquireNextImage2KHR                           uintptr
+	GetBufferMemoryRequirements2                   uintptr
+	GetBufferMemoryRequirements2KHR                uintptr
+	GetImageMemoryRequirements2                    uintptr
+	GetImageMemoryRequirements2KHR                 uintptr
+	GetImageSparseMemoryRequirements2KHR           uintptr
+	SetDebugUtilsObjectNameEXT                     uintptr
+	SetDebugUtilsObjectTagEXT                      uintptr
+	QueueBeginDebugUtilsLabelEXT                   uintptr
+	QueueEndDebugUtilsLabelEXT                     uintptr
+	QueueInsertDebugUtilsLabelEXT                  uintptr
+	CmdBeginDebugUtilsLabelEXT                     uintptr
+	CmdEndDebugUtilsLabelEXT                       uintptr
+	CmdInsertDebugUtilsLabelEXT                    uintptr
+	GetSemaphoreCounterValue                       uintptr
+	GetSemaphoreCounterValueKHR                    uintptr
+	WaitSemaphores                                 uintptr
+	WaitSemaphoresKHR                              uintptr
+	SignalSemaphore                                uintptr
+	SignalSemaphoreKHR                             uintptr
+	CmdDrawIndirectCount                           uintptr
+	CmdDrawIndexedIndirectCount                    uintptr
+	DestroyAccelerationStructureKHR                uintptr
+	CmdCopyAccelerationStructureKHR                uintptr
+	CopyAccelerationStructureKHR                   uintptr
+	CmdCopyAccelerationStructureToMemoryKHR        uintptr
+	CopyAccelerationStructureToMemoryKHR           uintptr
+	CmdCopyMemoryToAccelerationStructureKHR        uintptr
+	CopyMemoryToAccelerationStructureKHR           uintptr
+	CmdWriteAccelerationStructuresPropertiesKHR    uintptr
+	WriteAccelerationStructuresPropertiesKHR       uintptr
+	GetDeviceAccelerationStructureCompatibilityKHR uintptr
+	GetImageDrmFormatModifierPropertiesEXT         uintptr
+	GetBufferDeviceAddress                         uintptr
+	CreateAccelerationStructureKHR                 uintptr
+	CmdBuildAccelerationStructuresKHR              uintptr
+	CmdBuildAccelerationStructuresIndirectKHR      uintptr
+	BuildAccelerationStructuresKHR                 uintptr
+	GetAccelerationStructureDeviceAddressKHR       uintptr
+	CreateDeferredOperationKHR                     uintptr
+	DestroyDeferredOperationKHR                    uintptr
+	GetDeferredOperationMaxConcurrencyKHR          uintptr
+	GetDeferredOperationResultKHR                  uintptr
+	DeferredOperationJoinKHR                       uintptr
+	CmdSetCullMode                                 uintptr
+	CmdSetFrontFace                                uintptr
+	CmdSetPrimitiveTopology                        uintptr
+	CmdSetViewportWithCount                        uintptr
+	CmdSetScissorWithCount                         uintptr
+	CmdSetDepthTestEnable                          uintptr
+	CmdSetDepthWriteEnable                         uintptr
+	CmdSetDepthCompareOp                           uintptr
+	CmdSetDepthBiasEnable                          uintptr
+	GetAccelerationStructureBuildSizesKHR          uintptr
+	CmdSetEvent2KHR                                uintptr
+	CmdResetEvent2KHR                              uintptr
+	CmdWaitEvents2KHR                              uintptr
+	CmdPipelineBarrier2                            uintptr
+	CmdPipelineBarrier2KHR                         uintptr
+	QueueSubmit2                                   uintptr
+	QueueSubmit2KHR                                uintptr
+	CmdWriteTimestamp2                             uintptr
+	CmdWriteTimestamp2KHR                          uintptr
+	CmdBeginRendering                              uintptr
+	CmdBeginRenderingKHR                           uintptr
+	CmdEndRendering                                uintptr
+	CmdEndRenderingKHR                             uintptr
 }
 
 type DeviceDispatch struct {
@@ -544,114 +622,174 @@ type DeviceDispatch struct {
 
 func (d *DeviceDispatch) commandPointers() map[string]any {
 	return map[string]any{
-		"vkDestroyDevice":                          &d.fp.DestroyDevice,
-		"vkGetDeviceQueue":                         &d.fp.GetDeviceQueue,
-		"vkQueueSubmit":                            &d.fp.QueueSubmit,
-		"vkQueueWaitIdle":                          &d.fp.QueueWaitIdle,
-		"vkDeviceWaitIdle":                         &d.fp.DeviceWaitIdle,
-		"vkAllocateMemory":                         &d.fp.AllocateMemory,
-		"vkFreeMemory":                             &d.fp.FreeMemory,
-		"vkMapMemory":                              &d.fp.MapMemory,
-		"vkUnmapMemory":                            &d.fp.UnmapMemory,
-		"vkFlushMappedMemoryRanges":                &d.fp.FlushMappedMemoryRanges,
-		"vkInvalidateMappedMemoryRanges":           &d.fp.InvalidateMappedMemoryRanges,
-		"vkGetBufferMemoryRequirements":            &d.fp.GetBufferMemoryRequirements,
-		"vkBindBufferMemory":                       &d.fp.BindBufferMemory,
-		"vkGetImageMemoryRequirements":             &d.fp.GetImageMemoryRequirements,
-		"vkBindImageMemory":                        &d.fp.BindImageMemory,
-		"vkCreateFence":                            &d.fp.CreateFence,
-		"vkDestroyFence":                           &d.fp.DestroyFence,
-		"vkResetFences":                            &d.fp.ResetFences,
-		"vkWaitForFences":                          &d.fp.WaitForFences,
-		"vkCreateSemaphore":                        &d.fp.CreateSemaphore,
-		"vkDestroySemaphore":                       &d.fp.DestroySemaphore,
-		"vkCreateBuffer":                           &d.fp.CreateBuffer,
-		"vkDestroyBuffer":                          &d.fp.DestroyBuffer,
-		"vkCreateImage":                            &d.fp.CreateImage,
-		"vkDestroyImage":                           &d.fp.DestroyImage,
-		"vkGetImageSubresourceLayout":              &d.fp.GetImageSubresourceLayout,
-		"vkCreateImageView":                        &d.fp.CreateImageView,
-		"vkDestroyImageView":                       &d.fp.DestroyImageView,
-		"vkCreateShaderModule":                     &d.fp.CreateShaderModule,
-		"vkDestroyShaderModule":                    &d.fp.DestroyShaderModule,
-		"vkCreateGraphicsPipelines":                &d.fp.CreateGraphicsPipelines,
-		"vkDestroyPipeline":                        &d.fp.DestroyPipeline,
-		"vkCreatePipelineLayout":                   &d.fp.CreatePipelineLayout,
-		"vkDestroyPipelineLayout":                  &d.fp.DestroyPipelineLayout,
-		"vkCreateSampler":                          &d.fp.CreateSampler,
-		"vkDestroySampler":                         &d.fp.DestroySampler,
-		"vkCreateDescriptorSetLayout":              &d.fp.CreateDescriptorSetLayout,
-		"vkDestroyDescriptorSetLayout":             &d.fp.DestroyDescriptorSetLayout,
-		"vkCreateDescriptorPool":                   &d.fp.CreateDescriptorPool,
-		"vkDestroyDescriptorPool":                  &d.fp.DestroyDescriptorPool,
-		"vkAllocateDescriptorSets":                 &d.fp.AllocateDescriptorSets,
-		"vkUpdateDescriptorSets":                   &d.fp.UpdateDescriptorSets,
-		"vkCreateCommandPool":                      &d.fp.CreateCommandPool,
-		"vkDestroyCommandPool":                     &d.fp.DestroyCommandPool,
-		"vkAllocateCommandBuffers":                 &d.fp.AllocateCommandBuffers,
-		"vkFreeCommandBuffers":                     &d.fp.FreeCommandBuffers,
-		"vkBeginCommandBuffer":                     &d.fp.BeginCommandBuffer,
-		"vkEndCommandBuffer":                       &d.fp.EndCommandBuffer,
-		"vkResetCommandBuffer":                     &d.fp.ResetCommandBuffer,
-		"vkCmdBindPipeline":                        &d.fp.CmdBindPipeline,
-		"vkCmdBindDescriptorSets":                  &d.fp.CmdBindDescriptorSets,
-		"vkCmdBindIndexBuffer":                     &d.fp.CmdBindIndexBuffer,
-		"vkCmdBindVertexBuffers":                   &d.fp.CmdBindVertexBuffers,
-		"vkCmdDraw":                                &d.fp.CmdDraw,
-		"vkCmdDrawIndexed":                         &d.fp.CmdDrawIndexed,
-		"vkCmdCopyImage":                           &d.fp.CmdCopyImage,
-		"vkCmdBlitImage":                           &d.fp.CmdBlitImage,
-		"vkCmdCopyBufferToImage":                   &d.fp.CmdCopyBufferToImage,
-		"vkCmdCopyImageToBuffer":                   &d.fp.CmdCopyImageToBuffer,
-		"vkCmdClearColorImage":                     &d.fp.CmdClearColorImage,
-		"vkCmdPipelineBarrier":                     &d.fp.CmdPipelineBarrier,
-		"vkCmdPushConstants":                       &d.fp.CmdPushConstants,
-		"vkCreateSwapchainKHR":                     &d.fp.CreateSwapchainKHR,
-		"vkDestroySwapchainKHR":                    &d.fp.DestroySwapchainKHR,
-		"vkGetSwapchainImagesKHR":                  &d.fp.GetSwapchainImagesKHR,
-		"vkAcquireNextImageKHR":                    &d.fp.AcquireNextImageKHR,
-		"vkQueuePresentKHR":                        &d.fp.QueuePresentKHR,
-		"vkGetMemoryFdKHR":                         &d.fp.GetMemoryFdKHR,
-		"vkGetMemoryFdPropertiesKHR":               &d.fp.GetMemoryFdPropertiesKHR,
-		"vkGetSemaphoreFdKHR":                      &d.fp.GetSemaphoreFdKHR,
-		"vkImportSemaphoreFdKHR":                   &d.fp.ImportSemaphoreFdKHR,
-		"vkBindBufferMemory2KHR":                   &d.fp.BindBufferMemory2KHR,
-		"vkBindImageMemory2":                       &d.fp.BindImageMemory2,
-		"vkBindImageMemory2KHR":                    &d.fp.BindImageMemory2KHR,
-		"vkGetDeviceGroupPresentCapabilitiesKHR":   &d.fp.GetDeviceGroupPresentCapabilitiesKHR,
-		"vkGetDeviceGroupSurfacePresentModesKHR":   &d.fp.GetDeviceGroupSurfacePresentModesKHR,
-		"vkAcquireNextImage2KHR":                   &d.fp.AcquireNextImage2KHR,
-		"vkGetBufferMemoryRequirements2KHR":        &d.fp.GetBufferMemoryRequirements2KHR,
-		"vkGetImageMemoryRequirements2":            &d.fp.GetImageMemoryRequirements2,
-		"vkGetImageMemoryRequirements2KHR":         &d.fp.GetImageMemoryRequirements2KHR,
-		"vkGetImageSparseMemoryRequirements2KHR":   &d.fp.GetImageSparseMemoryRequirements2KHR,
-		"vkSetDebugUtilsObjectNameEXT":             &d.fp.SetDebugUtilsObjectNameEXT,
-		"vkSetDebugUtilsObjectTagEXT":              &d.fp.SetDebugUtilsObjectTagEXT,
-		"vkQueueBeginDebugUtilsLabelEXT":           &d.fp.QueueBeginDebugUtilsLabelEXT,
-		"vkQueueEndDebugUtilsLabelEXT":             &d.fp.QueueEndDebugUtilsLabelEXT,
-		"vkQueueInsertDebugUtilsLabelEXT":          &d.fp.QueueInsertDebugUtilsLabelEXT,
-		"vkCmdBeginDebugUtilsLabelEXT":             &d.fp.CmdBeginDebugUtilsLabelEXT,
-		"vkCmdEndDebugUtilsLabelEXT":               &d.fp.CmdEndDebugUtilsLabelEXT,
-		"vkCmdInsertDebugUtilsLabelEXT":            &d.fp.CmdInsertDebugUtilsLabelEXT,
-		"vkGetSemaphoreCounterValue":               &d.fp.GetSemaphoreCounterValue,
-		"vkGetSemaphoreCounterValueKHR":            &d.fp.GetSemaphoreCounterValueKHR,
-		"vkWaitSemaphores":                         &d.fp.WaitSemaphores,
-		"vkWaitSemaphoresKHR":                      &d.fp.WaitSemaphoresKHR,
-		"vkSignalSemaphore":                        &d.fp.SignalSemaphore,
-		"vkSignalSemaphoreKHR":                     &d.fp.SignalSemaphoreKHR,
-		"vkGetImageDrmFormatModifierPropertiesEXT": &d.fp.GetImageDrmFormatModifierPropertiesEXT,
-		"vkCmdSetEvent2KHR":                        &d.fp.CmdSetEvent2KHR,
-		"vkCmdResetEvent2KHR":                      &d.fp.CmdResetEvent2KHR,
-		"vkCmdWaitEvents2KHR":                      &d.fp.CmdWaitEvents2KHR,
-		"vkCmdPipelineBarrier2":                    &d.fp.CmdPipelineBarrier2,
-		"vkCmdPipelineBarrier2KHR":                 &d.fp.CmdPipelineBarrier2KHR,
-		"vkQueueSubmit2":                           &d.fp.QueueSubmit2,
-		"vkQueueSubmit2KHR":                        &d.fp.QueueSubmit2KHR,
-		"vkCmdWriteTimestamp2KHR":                  &d.fp.CmdWriteTimestamp2KHR,
-		"vkCmdBeginRendering":                      &d.fp.CmdBeginRendering,
-		"vkCmdBeginRenderingKHR":                   &d.fp.CmdBeginRenderingKHR,
-		"vkCmdEndRendering":                        &d.fp.CmdEndRendering,
-		"vkCmdEndRenderingKHR":                     &d.fp.CmdEndRenderingKHR,
+		"vkDestroyDevice":                                  &d.fp.DestroyDevice,
+		"vkGetDeviceQueue":                                 &d.fp.GetDeviceQueue,
+		"vkQueueSubmit":                                    &d.fp.QueueSubmit,
+		"vkQueueWaitIdle":                                  &d.fp.QueueWaitIdle,
+		"vkDeviceWaitIdle":                                 &d.fp.DeviceWaitIdle,
+		"vkAllocateMemory":                                 &d.fp.AllocateMemory,
+		"vkFreeMemory":                                     &d.fp.FreeMemory,
+		"vkMapMemory":                                      &d.fp.MapMemory,
+		"vkUnmapMemory":                                    &d.fp.UnmapMemory,
+		"vkFlushMappedMemoryRanges":                        &d.fp.FlushMappedMemoryRanges,
+		"vkInvalidateMappedMemoryRanges":                   &d.fp.InvalidateMappedMemoryRanges,
+		"vkGetBufferMemoryRequirements":                    &d.fp.GetBufferMemoryRequirements,
+		"vkBindBufferMemory":                               &d.fp.BindBufferMemory,
+		"vkGetImageMemoryRequirements":                     &d.fp.GetImageMemoryRequirements,
+		"vkBindImageMemory":                                &d.fp.BindImageMemory,
+		"vkCreateFence":                                    &d.fp.CreateFence,
+		"vkDestroyFence":                                   &d.fp.DestroyFence,
+		"vkResetFences":                                    &d.fp.ResetFences,
+		"vkGetFenceStatus":                                 &d.fp.GetFenceStatus,
+		"vkWaitForFences":                                  &d.fp.WaitForFences,
+		"vkCreateSemaphore":                                &d.fp.CreateSemaphore,
+		"vkDestroySemaphore":                               &d.fp.DestroySemaphore,
+		"vkCreateQueryPool":                                &d.fp.CreateQueryPool,
+		"vkDestroyQueryPool":                               &d.fp.DestroyQueryPool,
+		"vkGetQueryPoolResults":                            &d.fp.GetQueryPoolResults,
+		"vkResetQueryPool":                                 &d.fp.ResetQueryPool,
+		"vkCreateBuffer":                                   &d.fp.CreateBuffer,
+		"vkDestroyBuffer":                                  &d.fp.DestroyBuffer,
+		"vkCreateImage":                                    &d.fp.CreateImage,
+		"vkDestroyImage":                                   &d.fp.DestroyImage,
+		"vkGetImageSubresourceLayout":                      &d.fp.GetImageSubresourceLayout,
+		"vkCreateImageView":                                &d.fp.CreateImageView,
+		"vkDestroyImageView":                               &d.fp.DestroyImageView,
+		"vkCreateShaderModule":                             &d.fp.CreateShaderModule,
+		"vkDestroyShaderModule":                            &d.fp.DestroyShaderModule,
+		"vkCreatePipelineCache":                            &d.fp.CreatePipelineCache,
+		"vkDestroyPipelineCache":                           &d.fp.DestroyPipelineCache,
+		"vkGetPipelineCacheData":                           &d.fp.GetPipelineCacheData,
+		"vkCreateGraphicsPipelines":                        &d.fp.CreateGraphicsPipelines,
+		"vkCreateComputePipelines":                         &d.fp.CreateComputePipelines,
+		"vkDestroyPipeline":                                &d.fp.DestroyPipeline,
+		"vkCreatePipelineLayout":                           &d.fp.CreatePipelineLayout,
+		"vkDestroyPipelineLayout":                          &d.fp.DestroyPipelineLayout,
+		"vkCreateSampler":                                  &d.fp.CreateSampler,
+		"vkDestroySampler":                                 &d.fp.DestroySampler,
+		"vkCreateDescriptorSetLayout":                      &d.fp.CreateDescriptorSetLayout,
+		"vkDestroyDescriptorSetLayout":                     &d.fp.DestroyDescriptorSetLayout,
+		"vkCreateDescriptorPool":                           &d.fp.CreateDescriptorPool,
+		"vkDestroyDescriptorPool":                          &d.fp.DestroyDescriptorPool,
+		"vkResetDescriptorPool":                            &d.fp.ResetDescriptorPool,
+		"vkAllocateDescriptorSets":                         &d.fp.AllocateDescriptorSets,
+		"vkFreeDescriptorSets":                             &d.fp.FreeDescriptorSets,
+		"vkUpdateDescriptorSets":                           &d.fp.UpdateDescriptorSets,
+		"vkCreateCommandPool":                              &d.fp.CreateCommandPool,
+		"vkDestroyCommandPool":                             &d.fp.DestroyCommandPool,
+		"vkResetCommandPool":                               &d.fp.ResetCommandPool,
+		"vkAllocateCommandBuffers":                         &d.fp.AllocateCommandBuffers,
+		"vkFreeCommandBuffers":                             &d.fp.FreeCommandBuffers,
+		"vkBeginCommandBuffer":                             &d.fp.BeginCommandBuffer,
+		"vkEndCommandBuffer":                               &d.fp.EndCommandBuffer,
+		"vkResetCommandBuffer":                             &d.fp.ResetCommandBuffer,
+		"vkCmdBindPipeline":                                &d.fp.CmdBindPipeline,
+		"vkCmdSetViewport":                                 &d.fp.CmdSetViewport,
+		"vkCmdSetScissor":                                  &d.fp.CmdSetScissor,
+		"vkCmdSetDepthBias":                                &d.fp.CmdSetDepthBias,
+		"vkCmdBindDescriptorSets":                          &d.fp.CmdBindDescriptorSets,
+		"vkCmdBindIndexBuffer":                             &d.fp.CmdBindIndexBuffer,
+		"vkCmdBindVertexBuffers":                           &d.fp.CmdBindVertexBuffers,
+		"vkCmdDraw":                                        &d.fp.CmdDraw,
+		"vkCmdDrawIndexed":                                 &d.fp.CmdDrawIndexed,
+		"vkCmdDrawIndirect":                                &d.fp.CmdDrawIndirect,
+		"vkCmdDrawIndexedIndirect":                         &d.fp.CmdDrawIndexedIndirect,
+		"vkCmdDispatch":                                    &d.fp.CmdDispatch,
+		"vkCmdDispatchIndirect":                            &d.fp.CmdDispatchIndirect,
+		"vkCmdCopyBuffer":                                  &d.fp.CmdCopyBuffer,
+		"vkCmdCopyImage":                                   &d.fp.CmdCopyImage,
+		"vkCmdBlitImage":                                   &d.fp.CmdBlitImage,
+		"vkCmdCopyBufferToImage":                           &d.fp.CmdCopyBufferToImage,
+		"vkCmdCopyImageToBuffer":                           &d.fp.CmdCopyImageToBuffer,
+		"vkCmdUpdateBuffer":                                &d.fp.CmdUpdateBuffer,
+		"vkCmdFillBuffer":                                  &d.fp.CmdFillBuffer,
+		"vkCmdClearColorImage":                             &d.fp.CmdClearColorImage,
+		"vkCmdPipelineBarrier":                             &d.fp.CmdPipelineBarrier,
+		"vkCmdResetQueryPool":                              &d.fp.CmdResetQueryPool,
+		"vkCmdWriteTimestamp":                              &d.fp.CmdWriteTimestamp,
+		"vkCmdPushConstants":                               &d.fp.CmdPushConstants,
+		"vkCreateSwapchainKHR":                             &d.fp.CreateSwapchainKHR,
+		"vkDestroySwapchainKHR":                            &d.fp.DestroySwapchainKHR,
+		"vkGetSwapchainImagesKHR":                          &d.fp.GetSwapchainImagesKHR,
+		"vkAcquireNextImageKHR":                            &d.fp.AcquireNextImageKHR,
+		"vkQueuePresentKHR":                                &d.fp.QueuePresentKHR,
+		"vkGetMemoryFdKHR":                                 &d.fp.GetMemoryFdKHR,
+		"vkGetMemoryFdPropertiesKHR":                       &d.fp.GetMemoryFdPropertiesKHR,
+		"vkGetSemaphoreFdKHR":                              &d.fp.GetSemaphoreFdKHR,
+		"vkImportSemaphoreFdKHR":                           &d.fp.ImportSemaphoreFdKHR,
+		"vkBindBufferMemory2":                              &d.fp.BindBufferMemory2,
+		"vkBindBufferMemory2KHR":                           &d.fp.BindBufferMemory2KHR,
+		"vkBindImageMemory2":                               &d.fp.BindImageMemory2,
+		"vkBindImageMemory2KHR":                            &d.fp.BindImageMemory2KHR,
+		"vkGetDeviceGroupPresentCapabilitiesKHR":           &d.fp.GetDeviceGroupPresentCapabilitiesKHR,
+		"vkGetDeviceGroupSurfacePresentModesKHR":           &d.fp.GetDeviceGroupSurfacePresentModesKHR,
+		"vkAcquireNextImage2KHR":                           &d.fp.AcquireNextImage2KHR,
+		"vkGetBufferMemoryRequirements2":                   &d.fp.GetBufferMemoryRequirements2,
+		"vkGetBufferMemoryRequirements2KHR":                &d.fp.GetBufferMemoryRequirements2KHR,
+		"vkGetImageMemoryRequirements2":                    &d.fp.GetImageMemoryRequirements2,
+		"vkGetImageMemoryRequirements2KHR":                 &d.fp.GetImageMemoryRequirements2KHR,
+		"vkGetImageSparseMemoryRequirements2KHR":           &d.fp.GetImageSparseMemoryRequirements2KHR,
+		"vkSetDebugUtilsObjectNameEXT":                     &d.fp.SetDebugUtilsObjectNameEXT,
+		"vkSetDebugUtilsObjectTagEXT":                      &d.fp.SetDebugUtilsObjectTagEXT,
+		"vkQueueBeginDebugUtilsLabelEXT":                   &d.fp.QueueBeginDebugUtilsLabelEXT,
+		"vkQueueEndDebugUtilsLabelEXT":                     &d.fp.QueueEndDebugUtilsLabelEXT,
+		"vkQueueInsertDebugUtilsLabelEXT":                  &d.fp.QueueInsertDebugUtilsLabelEXT,
+		"vkCmdBeginDebugUtilsLabelEXT":                     &d.fp.CmdBeginDebugUtilsLabelEXT,
+		"vkCmdEndDebugUtilsLabelEXT":                       &d.fp.CmdEndDebugUtilsLabelEXT,
+		"vkCmdInsertDebugUtilsLabelEXT":                    &d.fp.CmdInsertDebugUtilsLabelEXT,
+		"vkGetSemaphoreCounterValue":                       &d.fp.GetSemaphoreCounterValue,
+		"vkGetSemaphoreCounterValueKHR":                    &d.fp.GetSemaphoreCounterValueKHR,
+		"vkWaitSemaphores":                                 &d.fp.WaitSemaphores,
+		"vkWaitSemaphoresKHR":                              &d.fp.WaitSemaphoresKHR,
+		"vkSignalSemaphore":                                &d.fp.SignalSemaphore,
+		"vkSignalSemaphoreKHR":                             &d.fp.SignalSemaphoreKHR,
+		"vkCmdDrawIndirectCount":                           &d.fp.CmdDrawIndirectCount,
+		"vkCmdDrawIndexedIndirectCount":                    &d.fp.CmdDrawIndexedIndirectCount,
+		"vkDestroyAccelerationStructureKHR":                &d.fp.DestroyAccelerationStructureKHR,
+		"vkCmdCopyAccelerationStructureKHR":                &d.fp.CmdCopyAccelerationStructureKHR,
+		"vkCopyAccelerationStructureKHR":                   &d.fp.CopyAccelerationStructureKHR,
+		"vkCmdCopyAccelerationStructureToMemoryKHR":        &d.fp.CmdCopyAccelerationStructureToMemoryKHR,
+		"vkCopyAccelerationStructureToMemoryKHR":           &d.fp.CopyAccelerationStructureToMemoryKHR,
+		"vkCmdCopyMemoryToAccelerationStructureKHR":        &d.fp.CmdCopyMemoryToAccelerationStructureKHR,
+		"vkCopyMemoryToAccelerationStructureKHR":           &d.fp.CopyMemoryToAccelerationStructureKHR,
+		"vkCmdWriteAccelerationStructuresPropertiesKHR":    &d.fp.CmdWriteAccelerationStructuresPropertiesKHR,
+		"vkWriteAccelerationStructuresPropertiesKHR":       &d.fp.WriteAccelerationStructuresPropertiesKHR,
+		"vkGetDeviceAccelerationStructureCompatibilityKHR": &d.fp.GetDeviceAccelerationStructureCompatibilityKHR,
+		"vkGetImageDrmFormatModifierPropertiesEXT":         &d.fp.GetImageDrmFormatModifierPropertiesEXT,
+		"vkGetBufferDeviceAddress":                         &d.fp.GetBufferDeviceAddress,
+		"vkCreateAccelerationStructureKHR":                 &d.fp.CreateAccelerationStructureKHR,
+		"vkCmdBuildAccelerationStructuresKHR":              &d.fp.CmdBuildAccelerationStructuresKHR,
+		"vkCmdBuildAccelerationStructuresIndirectKHR":      &d.fp.CmdBuildAccelerationStructuresIndirectKHR,
+		"vkBuildAccelerationStructuresKHR":                 &d.fp.BuildAccelerationStructuresKHR,
+		"vkGetAccelerationStructureDeviceAddressKHR":       &d.fp.GetAccelerationStructureDeviceAddressKHR,
+		"vkCreateDeferredOperationKHR":                     &d.fp.CreateDeferredOperationKHR,
+		"vkDestroyDeferredOperationKHR":                    &d.fp.DestroyDeferredOperationKHR,
+		"vkGetDeferredOperationMaxConcurrencyKHR":          &d.fp.GetDeferredOperationMaxConcurrencyKHR,
+		"vkGetDeferredOperationResultKHR":                  &d.fp.GetDeferredOperationResultKHR,
+		"vkDeferredOperationJoinKHR":                       &d.fp.DeferredOperationJoinKHR,
+		"vkCmdSetCullMode":                                 &d.fp.CmdSetCullMode,
+		"vkCmdSetFrontFace":                                &d.fp.CmdSetFrontFace,
+		"vkCmdSetPrimitiveTopology":                        &d.fp.CmdSetPrimitiveTopology,
+		"vkCmdSetViewportWithCount":                        &d.fp.CmdSetViewportWithCount,
+		"vkCmdSetScissorWithCount":                         &d.fp.CmdSetScissorWithCount,
+		"vkCmdSetDepthTestEnable":                          &d.fp.CmdSetDepthTestEnable,
+		"vkCmdSetDepthWriteEnable":                         &d.fp.CmdSetDepthWriteEnable,
+		"vkCmdSetDepthCompareOp":                           &d.fp.CmdSetDepthCompareOp,
+		"vkCmdSetDepthBiasEnable":                          &d.fp.CmdSetDepthBiasEnable,
+		"vkGetAccelerationStructureBuildSizesKHR":          &d.fp.GetAccelerationStructureBuildSizesKHR,
+		"vkCmdSetEvent2KHR":                                &d.fp.CmdSetEvent2KHR,
+		"vkCmdResetEvent2KHR":                              &d.fp.CmdResetEvent2KHR,
+		"vkCmdWaitEvents2KHR":                              &d.fp.CmdWaitEvents2KHR,
+		"vkCmdPipelineBarrier2":                            &d.fp.CmdPipelineBarrier2,
+		"vkCmdPipelineBarrier2KHR":                         &d.fp.CmdPipelineBarrier2KHR,
+		"vkQueueSubmit2":                                   &d.fp.QueueSubmit2,
+		"vkQueueSubmit2KHR":                                &d.fp.QueueSubmit2KHR,
+		"vkCmdWriteTimestamp2":                             &d.fp.CmdWriteTimestamp2,
+		"vkCmdWriteTimestamp2KHR":                          &d.fp.CmdWriteTimestamp2KHR,
+		"vkCmdBeginRendering":                              &d.fp.CmdBeginRendering,
+		"vkCmdBeginRenderingKHR":                           &d.fp.CmdBeginRenderingKHR,
+		"vkCmdEndRendering":                                &d.fp.CmdEndRendering,
+		"vkCmdEndRenderingKHR":                             &d.fp.CmdEndRenderingKHR,
 	}
 }
 
@@ -762,6 +900,12 @@ func (d *DeviceDispatch) ResetFences(a0 Device, a1 uint32, a2 *Fence) Result {
 	return Result(r1)
 }
 
+func (d *DeviceDispatch) HasGetFenceStatus() bool { return d.fp.GetFenceStatus != 0 }
+func (d *DeviceDispatch) GetFenceStatus(a0 Device, a1 Fence) Result {
+	r1, _, _ := purego.Syscall6(d.fp.GetFenceStatus, uintptr(a0), uintptr(a1), 0, 0, 0, 0)
+	return Result(r1)
+}
+
 func (d *DeviceDispatch) HasWaitForFences() bool { return d.fp.WaitForFences != 0 }
 func (d *DeviceDispatch) WaitForFences(a0 Device, a1 uint32, a2 *Fence, a3 Bool32, a4 uint64) Result {
 	r1, _, _ := purego.Syscall6(d.fp.WaitForFences, uintptr(a0), uintptr(a1), uintptr(unsafe.Pointer(a2)), uintptr(a3), uintptr(a4), 0)
@@ -777,6 +921,28 @@ func (d *DeviceDispatch) CreateSemaphore(a0 Device, a1 *SemaphoreCreateInfo, a2 
 func (d *DeviceDispatch) HasDestroySemaphore() bool { return d.fp.DestroySemaphore != 0 }
 func (d *DeviceDispatch) DestroySemaphore(a0 Device, a1 Semaphore, a2 *AllocationCallbacks) {
 	purego.Syscall6(d.fp.DestroySemaphore, uintptr(a0), uintptr(a1), uintptr(unsafe.Pointer(a2)), 0, 0, 0)
+}
+
+func (d *DeviceDispatch) HasCreateQueryPool() bool { return d.fp.CreateQueryPool != 0 }
+func (d *DeviceDispatch) CreateQueryPool(a0 Device, a1 *QueryPoolCreateInfo, a2 *AllocationCallbacks, a3 *QueryPool) Result {
+	r1, _, _ := purego.Syscall6(d.fp.CreateQueryPool, uintptr(a0), uintptr(unsafe.Pointer(a1)), uintptr(unsafe.Pointer(a2)), uintptr(unsafe.Pointer(a3)), 0, 0)
+	return Result(r1)
+}
+
+func (d *DeviceDispatch) HasDestroyQueryPool() bool { return d.fp.DestroyQueryPool != 0 }
+func (d *DeviceDispatch) DestroyQueryPool(a0 Device, a1 QueryPool, a2 *AllocationCallbacks) {
+	purego.Syscall6(d.fp.DestroyQueryPool, uintptr(a0), uintptr(a1), uintptr(unsafe.Pointer(a2)), 0, 0, 0)
+}
+
+func (d *DeviceDispatch) HasGetQueryPoolResults() bool { return d.fp.GetQueryPoolResults != 0 }
+func (d *DeviceDispatch) GetQueryPoolResults(a0 Device, a1 QueryPool, a2 uint32, a3 uint32, a4 uintptr, a5 unsafe.Pointer, a6 DeviceSize, a7 QueryResultFlags) Result {
+	r1, _, _ := purego.Syscall15(d.fp.GetQueryPoolResults, uintptr(a0), uintptr(a1), uintptr(a2), uintptr(a3), uintptr(a4), uintptr(a5), uintptr(a6), uintptr(a7), 0, 0, 0, 0, 0, 0, 0)
+	return Result(r1)
+}
+
+func (d *DeviceDispatch) HasResetQueryPool() bool { return d.fp.ResetQueryPool != 0 }
+func (d *DeviceDispatch) ResetQueryPool(a0 Device, a1 QueryPool, a2 uint32, a3 uint32) {
+	purego.Syscall6(d.fp.ResetQueryPool, uintptr(a0), uintptr(a1), uintptr(a2), uintptr(a3), 0, 0)
 }
 
 func (d *DeviceDispatch) HasCreateBuffer() bool { return d.fp.CreateBuffer != 0 }
@@ -830,9 +996,32 @@ func (d *DeviceDispatch) DestroyShaderModule(a0 Device, a1 ShaderModule, a2 *All
 	purego.Syscall6(d.fp.DestroyShaderModule, uintptr(a0), uintptr(a1), uintptr(unsafe.Pointer(a2)), 0, 0, 0)
 }
 
+func (d *DeviceDispatch) HasCreatePipelineCache() bool { return d.fp.CreatePipelineCache != 0 }
+func (d *DeviceDispatch) CreatePipelineCache(a0 Device, a1 *PipelineCacheCreateInfo, a2 *AllocationCallbacks, a3 *PipelineCache) Result {
+	r1, _, _ := purego.Syscall6(d.fp.CreatePipelineCache, uintptr(a0), uintptr(unsafe.Pointer(a1)), uintptr(unsafe.Pointer(a2)), uintptr(unsafe.Pointer(a3)), 0, 0)
+	return Result(r1)
+}
+
+func (d *DeviceDispatch) HasDestroyPipelineCache() bool { return d.fp.DestroyPipelineCache != 0 }
+func (d *DeviceDispatch) DestroyPipelineCache(a0 Device, a1 PipelineCache, a2 *AllocationCallbacks) {
+	purego.Syscall6(d.fp.DestroyPipelineCache, uintptr(a0), uintptr(a1), uintptr(unsafe.Pointer(a2)), 0, 0, 0)
+}
+
+func (d *DeviceDispatch) HasGetPipelineCacheData() bool { return d.fp.GetPipelineCacheData != 0 }
+func (d *DeviceDispatch) GetPipelineCacheData(a0 Device, a1 PipelineCache, a2 *uintptr, a3 unsafe.Pointer) Result {
+	r1, _, _ := purego.Syscall6(d.fp.GetPipelineCacheData, uintptr(a0), uintptr(a1), uintptr(unsafe.Pointer(a2)), uintptr(a3), 0, 0)
+	return Result(r1)
+}
+
 func (d *DeviceDispatch) HasCreateGraphicsPipelines() bool { return d.fp.CreateGraphicsPipelines != 0 }
 func (d *DeviceDispatch) CreateGraphicsPipelines(a0 Device, a1 PipelineCache, a2 uint32, a3 *GraphicsPipelineCreateInfo, a4 *AllocationCallbacks, a5 *Pipeline) Result {
 	r1, _, _ := purego.Syscall6(d.fp.CreateGraphicsPipelines, uintptr(a0), uintptr(a1), uintptr(a2), uintptr(unsafe.Pointer(a3)), uintptr(unsafe.Pointer(a4)), uintptr(unsafe.Pointer(a5)))
+	return Result(r1)
+}
+
+func (d *DeviceDispatch) HasCreateComputePipelines() bool { return d.fp.CreateComputePipelines != 0 }
+func (d *DeviceDispatch) CreateComputePipelines(a0 Device, a1 PipelineCache, a2 uint32, a3 *ComputePipelineCreateInfo, a4 *AllocationCallbacks, a5 *Pipeline) Result {
+	r1, _, _ := purego.Syscall6(d.fp.CreateComputePipelines, uintptr(a0), uintptr(a1), uintptr(a2), uintptr(unsafe.Pointer(a3)), uintptr(unsafe.Pointer(a4)), uintptr(unsafe.Pointer(a5)))
 	return Result(r1)
 }
 
@@ -889,9 +1078,21 @@ func (d *DeviceDispatch) DestroyDescriptorPool(a0 Device, a1 DescriptorPool, a2 
 	purego.Syscall6(d.fp.DestroyDescriptorPool, uintptr(a0), uintptr(a1), uintptr(unsafe.Pointer(a2)), 0, 0, 0)
 }
 
+func (d *DeviceDispatch) HasResetDescriptorPool() bool { return d.fp.ResetDescriptorPool != 0 }
+func (d *DeviceDispatch) ResetDescriptorPool(a0 Device, a1 DescriptorPool, a2 DescriptorPoolResetFlags) Result {
+	r1, _, _ := purego.Syscall6(d.fp.ResetDescriptorPool, uintptr(a0), uintptr(a1), uintptr(a2), 0, 0, 0)
+	return Result(r1)
+}
+
 func (d *DeviceDispatch) HasAllocateDescriptorSets() bool { return d.fp.AllocateDescriptorSets != 0 }
 func (d *DeviceDispatch) AllocateDescriptorSets(a0 Device, a1 *DescriptorSetAllocateInfo, a2 *DescriptorSet) Result {
 	r1, _, _ := purego.Syscall6(d.fp.AllocateDescriptorSets, uintptr(a0), uintptr(unsafe.Pointer(a1)), uintptr(unsafe.Pointer(a2)), 0, 0, 0)
+	return Result(r1)
+}
+
+func (d *DeviceDispatch) HasFreeDescriptorSets() bool { return d.fp.FreeDescriptorSets != 0 }
+func (d *DeviceDispatch) FreeDescriptorSets(a0 Device, a1 DescriptorPool, a2 uint32, a3 *DescriptorSet) Result {
+	r1, _, _ := purego.Syscall6(d.fp.FreeDescriptorSets, uintptr(a0), uintptr(a1), uintptr(a2), uintptr(unsafe.Pointer(a3)), 0, 0)
 	return Result(r1)
 }
 
@@ -909,6 +1110,12 @@ func (d *DeviceDispatch) CreateCommandPool(a0 Device, a1 *CommandPoolCreateInfo,
 func (d *DeviceDispatch) HasDestroyCommandPool() bool { return d.fp.DestroyCommandPool != 0 }
 func (d *DeviceDispatch) DestroyCommandPool(a0 Device, a1 CommandPool, a2 *AllocationCallbacks) {
 	purego.Syscall6(d.fp.DestroyCommandPool, uintptr(a0), uintptr(a1), uintptr(unsafe.Pointer(a2)), 0, 0, 0)
+}
+
+func (d *DeviceDispatch) HasResetCommandPool() bool { return d.fp.ResetCommandPool != 0 }
+func (d *DeviceDispatch) ResetCommandPool(a0 Device, a1 CommandPool, a2 CommandPoolResetFlags) Result {
+	r1, _, _ := purego.Syscall6(d.fp.ResetCommandPool, uintptr(a0), uintptr(a1), uintptr(a2), 0, 0, 0)
+	return Result(r1)
 }
 
 func (d *DeviceDispatch) HasAllocateCommandBuffers() bool { return d.fp.AllocateCommandBuffers != 0 }
@@ -945,6 +1152,21 @@ func (d *DeviceDispatch) CmdBindPipeline(a0 CommandBuffer, a1 PipelineBindPoint,
 	purego.Syscall6(d.fp.CmdBindPipeline, uintptr(a0), uintptr(a1), uintptr(a2), 0, 0, 0)
 }
 
+func (d *DeviceDispatch) HasCmdSetViewport() bool { return d.fp.CmdSetViewport != 0 }
+func (d *DeviceDispatch) CmdSetViewport(a0 CommandBuffer, a1 uint32, a2 uint32, a3 *Viewport) {
+	purego.Syscall6(d.fp.CmdSetViewport, uintptr(a0), uintptr(a1), uintptr(a2), uintptr(unsafe.Pointer(a3)), 0, 0)
+}
+
+func (d *DeviceDispatch) HasCmdSetScissor() bool { return d.fp.CmdSetScissor != 0 }
+func (d *DeviceDispatch) CmdSetScissor(a0 CommandBuffer, a1 uint32, a2 uint32, a3 *Rect2D) {
+	purego.Syscall6(d.fp.CmdSetScissor, uintptr(a0), uintptr(a1), uintptr(a2), uintptr(unsafe.Pointer(a3)), 0, 0)
+}
+
+func (d *DeviceDispatch) HasCmdSetDepthBias() bool { return d.fp.CmdSetDepthBias != nil }
+func (d *DeviceDispatch) CmdSetDepthBias(a0 CommandBuffer, a1 float32, a2 float32, a3 float32) {
+	d.fp.CmdSetDepthBias(a0, a1, a2, a3)
+}
+
 func (d *DeviceDispatch) HasCmdBindDescriptorSets() bool { return d.fp.CmdBindDescriptorSets != 0 }
 func (d *DeviceDispatch) CmdBindDescriptorSets(a0 CommandBuffer, a1 PipelineBindPoint, a2 PipelineLayout, a3 uint32, a4 uint32, a5 *DescriptorSet, a6 uint32, a7 *uint32) {
 	purego.Syscall15(d.fp.CmdBindDescriptorSets, uintptr(a0), uintptr(a1), uintptr(a2), uintptr(a3), uintptr(a4), uintptr(unsafe.Pointer(a5)), uintptr(a6), uintptr(unsafe.Pointer(a7)), 0, 0, 0, 0, 0, 0, 0)
@@ -970,6 +1192,31 @@ func (d *DeviceDispatch) CmdDrawIndexed(a0 CommandBuffer, a1 uint32, a2 uint32, 
 	purego.Syscall6(d.fp.CmdDrawIndexed, uintptr(a0), uintptr(a1), uintptr(a2), uintptr(a3), uintptr(a4), uintptr(a5))
 }
 
+func (d *DeviceDispatch) HasCmdDrawIndirect() bool { return d.fp.CmdDrawIndirect != 0 }
+func (d *DeviceDispatch) CmdDrawIndirect(a0 CommandBuffer, a1 Buffer, a2 DeviceSize, a3 uint32, a4 uint32) {
+	purego.Syscall6(d.fp.CmdDrawIndirect, uintptr(a0), uintptr(a1), uintptr(a2), uintptr(a3), uintptr(a4), 0)
+}
+
+func (d *DeviceDispatch) HasCmdDrawIndexedIndirect() bool { return d.fp.CmdDrawIndexedIndirect != 0 }
+func (d *DeviceDispatch) CmdDrawIndexedIndirect(a0 CommandBuffer, a1 Buffer, a2 DeviceSize, a3 uint32, a4 uint32) {
+	purego.Syscall6(d.fp.CmdDrawIndexedIndirect, uintptr(a0), uintptr(a1), uintptr(a2), uintptr(a3), uintptr(a4), 0)
+}
+
+func (d *DeviceDispatch) HasCmdDispatch() bool { return d.fp.CmdDispatch != 0 }
+func (d *DeviceDispatch) CmdDispatch(a0 CommandBuffer, a1 uint32, a2 uint32, a3 uint32) {
+	purego.Syscall6(d.fp.CmdDispatch, uintptr(a0), uintptr(a1), uintptr(a2), uintptr(a3), 0, 0)
+}
+
+func (d *DeviceDispatch) HasCmdDispatchIndirect() bool { return d.fp.CmdDispatchIndirect != 0 }
+func (d *DeviceDispatch) CmdDispatchIndirect(a0 CommandBuffer, a1 Buffer, a2 DeviceSize) {
+	purego.Syscall6(d.fp.CmdDispatchIndirect, uintptr(a0), uintptr(a1), uintptr(a2), 0, 0, 0)
+}
+
+func (d *DeviceDispatch) HasCmdCopyBuffer() bool { return d.fp.CmdCopyBuffer != 0 }
+func (d *DeviceDispatch) CmdCopyBuffer(a0 CommandBuffer, a1 Buffer, a2 Buffer, a3 uint32, a4 *BufferCopy) {
+	purego.Syscall6(d.fp.CmdCopyBuffer, uintptr(a0), uintptr(a1), uintptr(a2), uintptr(a3), uintptr(unsafe.Pointer(a4)), 0)
+}
+
 func (d *DeviceDispatch) HasCmdCopyImage() bool { return d.fp.CmdCopyImage != 0 }
 func (d *DeviceDispatch) CmdCopyImage(a0 CommandBuffer, a1 Image, a2 ImageLayout, a3 Image, a4 ImageLayout, a5 uint32, a6 *ImageCopy) {
 	purego.Syscall15(d.fp.CmdCopyImage, uintptr(a0), uintptr(a1), uintptr(a2), uintptr(a3), uintptr(a4), uintptr(a5), uintptr(unsafe.Pointer(a6)), 0, 0, 0, 0, 0, 0, 0, 0)
@@ -990,6 +1237,16 @@ func (d *DeviceDispatch) CmdCopyImageToBuffer(a0 CommandBuffer, a1 Image, a2 Ima
 	purego.Syscall6(d.fp.CmdCopyImageToBuffer, uintptr(a0), uintptr(a1), uintptr(a2), uintptr(a3), uintptr(a4), uintptr(unsafe.Pointer(a5)))
 }
 
+func (d *DeviceDispatch) HasCmdUpdateBuffer() bool { return d.fp.CmdUpdateBuffer != 0 }
+func (d *DeviceDispatch) CmdUpdateBuffer(a0 CommandBuffer, a1 Buffer, a2 DeviceSize, a3 DeviceSize, a4 unsafe.Pointer) {
+	purego.Syscall6(d.fp.CmdUpdateBuffer, uintptr(a0), uintptr(a1), uintptr(a2), uintptr(a3), uintptr(a4), 0)
+}
+
+func (d *DeviceDispatch) HasCmdFillBuffer() bool { return d.fp.CmdFillBuffer != 0 }
+func (d *DeviceDispatch) CmdFillBuffer(a0 CommandBuffer, a1 Buffer, a2 DeviceSize, a3 DeviceSize, a4 uint32) {
+	purego.Syscall6(d.fp.CmdFillBuffer, uintptr(a0), uintptr(a1), uintptr(a2), uintptr(a3), uintptr(a4), 0)
+}
+
 func (d *DeviceDispatch) HasCmdClearColorImage() bool { return d.fp.CmdClearColorImage != 0 }
 func (d *DeviceDispatch) CmdClearColorImage(a0 CommandBuffer, a1 Image, a2 ImageLayout, a3 *ClearColorValue, a4 uint32, a5 *ImageSubresourceRange) {
 	purego.Syscall6(d.fp.CmdClearColorImage, uintptr(a0), uintptr(a1), uintptr(a2), uintptr(unsafe.Pointer(a3)), uintptr(a4), uintptr(unsafe.Pointer(a5)))
@@ -998,6 +1255,16 @@ func (d *DeviceDispatch) CmdClearColorImage(a0 CommandBuffer, a1 Image, a2 Image
 func (d *DeviceDispatch) HasCmdPipelineBarrier() bool { return d.fp.CmdPipelineBarrier != 0 }
 func (d *DeviceDispatch) CmdPipelineBarrier(a0 CommandBuffer, a1 PipelineStageFlags, a2 PipelineStageFlags, a3 DependencyFlags, a4 uint32, a5 *MemoryBarrier, a6 uint32, a7 *BufferMemoryBarrier, a8 uint32, a9 *ImageMemoryBarrier) {
 	purego.Syscall15(d.fp.CmdPipelineBarrier, uintptr(a0), uintptr(a1), uintptr(a2), uintptr(a3), uintptr(a4), uintptr(unsafe.Pointer(a5)), uintptr(a6), uintptr(unsafe.Pointer(a7)), uintptr(a8), uintptr(unsafe.Pointer(a9)), 0, 0, 0, 0, 0)
+}
+
+func (d *DeviceDispatch) HasCmdResetQueryPool() bool { return d.fp.CmdResetQueryPool != 0 }
+func (d *DeviceDispatch) CmdResetQueryPool(a0 CommandBuffer, a1 QueryPool, a2 uint32, a3 uint32) {
+	purego.Syscall6(d.fp.CmdResetQueryPool, uintptr(a0), uintptr(a1), uintptr(a2), uintptr(a3), 0, 0)
+}
+
+func (d *DeviceDispatch) HasCmdWriteTimestamp() bool { return d.fp.CmdWriteTimestamp != 0 }
+func (d *DeviceDispatch) CmdWriteTimestamp(a0 CommandBuffer, a1 PipelineStageFlagBits, a2 QueryPool, a3 uint32) {
+	purego.Syscall6(d.fp.CmdWriteTimestamp, uintptr(a0), uintptr(a1), uintptr(a2), uintptr(a3), 0, 0)
 }
 
 func (d *DeviceDispatch) HasCmdPushConstants() bool { return d.fp.CmdPushConstants != 0 }
@@ -1060,6 +1327,12 @@ func (d *DeviceDispatch) ImportSemaphoreFdKHR(a0 Device, a1 *ImportSemaphoreFdIn
 	return Result(r1)
 }
 
+func (d *DeviceDispatch) HasBindBufferMemory2() bool { return d.fp.BindBufferMemory2 != 0 }
+func (d *DeviceDispatch) BindBufferMemory2(a0 Device, a1 uint32, a2 *BindBufferMemoryInfo) Result {
+	r1, _, _ := purego.Syscall6(d.fp.BindBufferMemory2, uintptr(a0), uintptr(a1), uintptr(unsafe.Pointer(a2)), 0, 0, 0)
+	return Result(r1)
+}
+
 func (d *DeviceDispatch) HasBindBufferMemory2KHR() bool { return d.fp.BindBufferMemory2KHR != 0 }
 func (d *DeviceDispatch) BindBufferMemory2KHR(a0 Device, a1 uint32, a2 *BindBufferMemoryInfo) Result {
 	r1, _, _ := purego.Syscall6(d.fp.BindBufferMemory2KHR, uintptr(a0), uintptr(a1), uintptr(unsafe.Pointer(a2)), 0, 0, 0)
@@ -1098,6 +1371,13 @@ func (d *DeviceDispatch) HasAcquireNextImage2KHR() bool { return d.fp.AcquireNex
 func (d *DeviceDispatch) AcquireNextImage2KHR(a0 Device, a1 *AcquireNextImageInfoKHR, a2 *uint32) Result {
 	r1, _, _ := purego.Syscall6(d.fp.AcquireNextImage2KHR, uintptr(a0), uintptr(unsafe.Pointer(a1)), uintptr(unsafe.Pointer(a2)), 0, 0, 0)
 	return Result(r1)
+}
+
+func (d *DeviceDispatch) HasGetBufferMemoryRequirements2() bool {
+	return d.fp.GetBufferMemoryRequirements2 != 0
+}
+func (d *DeviceDispatch) GetBufferMemoryRequirements2(a0 Device, a1 *BufferMemoryRequirementsInfo2, a2 *MemoryRequirements2) {
+	purego.Syscall6(d.fp.GetBufferMemoryRequirements2, uintptr(a0), uintptr(unsafe.Pointer(a1)), uintptr(unsafe.Pointer(a2)), 0, 0, 0)
 }
 
 func (d *DeviceDispatch) HasGetBufferMemoryRequirements2KHR() bool {
@@ -1226,12 +1506,233 @@ func (d *DeviceDispatch) SignalSemaphoreKHR(a0 Device, a1 *SemaphoreSignalInfo) 
 	return Result(r1)
 }
 
+func (d *DeviceDispatch) HasCmdDrawIndirectCount() bool { return d.fp.CmdDrawIndirectCount != 0 }
+func (d *DeviceDispatch) CmdDrawIndirectCount(a0 CommandBuffer, a1 Buffer, a2 DeviceSize, a3 Buffer, a4 DeviceSize, a5 uint32, a6 uint32) {
+	purego.Syscall15(d.fp.CmdDrawIndirectCount, uintptr(a0), uintptr(a1), uintptr(a2), uintptr(a3), uintptr(a4), uintptr(a5), uintptr(a6), 0, 0, 0, 0, 0, 0, 0, 0)
+}
+
+func (d *DeviceDispatch) HasCmdDrawIndexedIndirectCount() bool {
+	return d.fp.CmdDrawIndexedIndirectCount != 0
+}
+func (d *DeviceDispatch) CmdDrawIndexedIndirectCount(a0 CommandBuffer, a1 Buffer, a2 DeviceSize, a3 Buffer, a4 DeviceSize, a5 uint32, a6 uint32) {
+	purego.Syscall15(d.fp.CmdDrawIndexedIndirectCount, uintptr(a0), uintptr(a1), uintptr(a2), uintptr(a3), uintptr(a4), uintptr(a5), uintptr(a6), 0, 0, 0, 0, 0, 0, 0, 0)
+}
+
+func (d *DeviceDispatch) HasDestroyAccelerationStructureKHR() bool {
+	return d.fp.DestroyAccelerationStructureKHR != 0
+}
+func (d *DeviceDispatch) DestroyAccelerationStructureKHR(a0 Device, a1 AccelerationStructureKHR, a2 *AllocationCallbacks) {
+	purego.Syscall6(d.fp.DestroyAccelerationStructureKHR, uintptr(a0), uintptr(a1), uintptr(unsafe.Pointer(a2)), 0, 0, 0)
+}
+
+func (d *DeviceDispatch) HasCmdCopyAccelerationStructureKHR() bool {
+	return d.fp.CmdCopyAccelerationStructureKHR != 0
+}
+func (d *DeviceDispatch) CmdCopyAccelerationStructureKHR(a0 CommandBuffer, a1 *CopyAccelerationStructureInfoKHR) {
+	purego.Syscall6(d.fp.CmdCopyAccelerationStructureKHR, uintptr(a0), uintptr(unsafe.Pointer(a1)), 0, 0, 0, 0)
+}
+
+func (d *DeviceDispatch) HasCopyAccelerationStructureKHR() bool {
+	return d.fp.CopyAccelerationStructureKHR != 0
+}
+func (d *DeviceDispatch) CopyAccelerationStructureKHR(a0 Device, a1 DeferredOperationKHR, a2 *CopyAccelerationStructureInfoKHR) Result {
+	r1, _, _ := purego.Syscall6(d.fp.CopyAccelerationStructureKHR, uintptr(a0), uintptr(a1), uintptr(unsafe.Pointer(a2)), 0, 0, 0)
+	return Result(r1)
+}
+
+func (d *DeviceDispatch) HasCmdCopyAccelerationStructureToMemoryKHR() bool {
+	return d.fp.CmdCopyAccelerationStructureToMemoryKHR != 0
+}
+func (d *DeviceDispatch) CmdCopyAccelerationStructureToMemoryKHR(a0 CommandBuffer, a1 *CopyAccelerationStructureToMemoryInfoKHR) {
+	purego.Syscall6(d.fp.CmdCopyAccelerationStructureToMemoryKHR, uintptr(a0), uintptr(unsafe.Pointer(a1)), 0, 0, 0, 0)
+}
+
+func (d *DeviceDispatch) HasCopyAccelerationStructureToMemoryKHR() bool {
+	return d.fp.CopyAccelerationStructureToMemoryKHR != 0
+}
+func (d *DeviceDispatch) CopyAccelerationStructureToMemoryKHR(a0 Device, a1 DeferredOperationKHR, a2 *CopyAccelerationStructureToMemoryInfoKHR) Result {
+	r1, _, _ := purego.Syscall6(d.fp.CopyAccelerationStructureToMemoryKHR, uintptr(a0), uintptr(a1), uintptr(unsafe.Pointer(a2)), 0, 0, 0)
+	return Result(r1)
+}
+
+func (d *DeviceDispatch) HasCmdCopyMemoryToAccelerationStructureKHR() bool {
+	return d.fp.CmdCopyMemoryToAccelerationStructureKHR != 0
+}
+func (d *DeviceDispatch) CmdCopyMemoryToAccelerationStructureKHR(a0 CommandBuffer, a1 *CopyMemoryToAccelerationStructureInfoKHR) {
+	purego.Syscall6(d.fp.CmdCopyMemoryToAccelerationStructureKHR, uintptr(a0), uintptr(unsafe.Pointer(a1)), 0, 0, 0, 0)
+}
+
+func (d *DeviceDispatch) HasCopyMemoryToAccelerationStructureKHR() bool {
+	return d.fp.CopyMemoryToAccelerationStructureKHR != 0
+}
+func (d *DeviceDispatch) CopyMemoryToAccelerationStructureKHR(a0 Device, a1 DeferredOperationKHR, a2 *CopyMemoryToAccelerationStructureInfoKHR) Result {
+	r1, _, _ := purego.Syscall6(d.fp.CopyMemoryToAccelerationStructureKHR, uintptr(a0), uintptr(a1), uintptr(unsafe.Pointer(a2)), 0, 0, 0)
+	return Result(r1)
+}
+
+func (d *DeviceDispatch) HasCmdWriteAccelerationStructuresPropertiesKHR() bool {
+	return d.fp.CmdWriteAccelerationStructuresPropertiesKHR != 0
+}
+func (d *DeviceDispatch) CmdWriteAccelerationStructuresPropertiesKHR(a0 CommandBuffer, a1 uint32, a2 *AccelerationStructureKHR, a3 QueryType, a4 QueryPool, a5 uint32) {
+	purego.Syscall6(d.fp.CmdWriteAccelerationStructuresPropertiesKHR, uintptr(a0), uintptr(a1), uintptr(unsafe.Pointer(a2)), uintptr(a3), uintptr(a4), uintptr(a5))
+}
+
+func (d *DeviceDispatch) HasWriteAccelerationStructuresPropertiesKHR() bool {
+	return d.fp.WriteAccelerationStructuresPropertiesKHR != 0
+}
+func (d *DeviceDispatch) WriteAccelerationStructuresPropertiesKHR(a0 Device, a1 uint32, a2 *AccelerationStructureKHR, a3 QueryType, a4 uintptr, a5 unsafe.Pointer, a6 uintptr) Result {
+	r1, _, _ := purego.Syscall15(d.fp.WriteAccelerationStructuresPropertiesKHR, uintptr(a0), uintptr(a1), uintptr(unsafe.Pointer(a2)), uintptr(a3), uintptr(a4), uintptr(a5), uintptr(a6), 0, 0, 0, 0, 0, 0, 0, 0)
+	return Result(r1)
+}
+
+func (d *DeviceDispatch) HasGetDeviceAccelerationStructureCompatibilityKHR() bool {
+	return d.fp.GetDeviceAccelerationStructureCompatibilityKHR != 0
+}
+func (d *DeviceDispatch) GetDeviceAccelerationStructureCompatibilityKHR(a0 Device, a1 *AccelerationStructureVersionInfoKHR, a2 *AccelerationStructureCompatibilityKHR) {
+	purego.Syscall6(d.fp.GetDeviceAccelerationStructureCompatibilityKHR, uintptr(a0), uintptr(unsafe.Pointer(a1)), uintptr(unsafe.Pointer(a2)), 0, 0, 0)
+}
+
 func (d *DeviceDispatch) HasGetImageDrmFormatModifierPropertiesEXT() bool {
 	return d.fp.GetImageDrmFormatModifierPropertiesEXT != 0
 }
 func (d *DeviceDispatch) GetImageDrmFormatModifierPropertiesEXT(a0 Device, a1 Image, a2 *ImageDrmFormatModifierPropertiesEXT) Result {
 	r1, _, _ := purego.Syscall6(d.fp.GetImageDrmFormatModifierPropertiesEXT, uintptr(a0), uintptr(a1), uintptr(unsafe.Pointer(a2)), 0, 0, 0)
 	return Result(r1)
+}
+
+func (d *DeviceDispatch) HasGetBufferDeviceAddress() bool { return d.fp.GetBufferDeviceAddress != 0 }
+func (d *DeviceDispatch) GetBufferDeviceAddress(a0 Device, a1 *BufferDeviceAddressInfo) DeviceAddress {
+	r1, _, _ := purego.Syscall6(d.fp.GetBufferDeviceAddress, uintptr(a0), uintptr(unsafe.Pointer(a1)), 0, 0, 0, 0)
+	return DeviceAddress(r1)
+}
+
+func (d *DeviceDispatch) HasCreateAccelerationStructureKHR() bool {
+	return d.fp.CreateAccelerationStructureKHR != 0
+}
+func (d *DeviceDispatch) CreateAccelerationStructureKHR(a0 Device, a1 *AccelerationStructureCreateInfoKHR, a2 *AllocationCallbacks, a3 *AccelerationStructureKHR) Result {
+	r1, _, _ := purego.Syscall6(d.fp.CreateAccelerationStructureKHR, uintptr(a0), uintptr(unsafe.Pointer(a1)), uintptr(unsafe.Pointer(a2)), uintptr(unsafe.Pointer(a3)), 0, 0)
+	return Result(r1)
+}
+
+func (d *DeviceDispatch) HasCmdBuildAccelerationStructuresKHR() bool {
+	return d.fp.CmdBuildAccelerationStructuresKHR != 0
+}
+func (d *DeviceDispatch) CmdBuildAccelerationStructuresKHR(a0 CommandBuffer, a1 uint32, a2 *AccelerationStructureBuildGeometryInfoKHR, a3 **AccelerationStructureBuildRangeInfoKHR) {
+	purego.Syscall6(d.fp.CmdBuildAccelerationStructuresKHR, uintptr(a0), uintptr(a1), uintptr(unsafe.Pointer(a2)), uintptr(unsafe.Pointer(a3)), 0, 0)
+}
+
+func (d *DeviceDispatch) HasCmdBuildAccelerationStructuresIndirectKHR() bool {
+	return d.fp.CmdBuildAccelerationStructuresIndirectKHR != 0
+}
+func (d *DeviceDispatch) CmdBuildAccelerationStructuresIndirectKHR(a0 CommandBuffer, a1 uint32, a2 *AccelerationStructureBuildGeometryInfoKHR, a3 *DeviceAddress, a4 *uint32, a5 **uint32) {
+	purego.Syscall6(d.fp.CmdBuildAccelerationStructuresIndirectKHR, uintptr(a0), uintptr(a1), uintptr(unsafe.Pointer(a2)), uintptr(unsafe.Pointer(a3)), uintptr(unsafe.Pointer(a4)), uintptr(unsafe.Pointer(a5)))
+}
+
+func (d *DeviceDispatch) HasBuildAccelerationStructuresKHR() bool {
+	return d.fp.BuildAccelerationStructuresKHR != 0
+}
+func (d *DeviceDispatch) BuildAccelerationStructuresKHR(a0 Device, a1 DeferredOperationKHR, a2 uint32, a3 *AccelerationStructureBuildGeometryInfoKHR, a4 **AccelerationStructureBuildRangeInfoKHR) Result {
+	r1, _, _ := purego.Syscall6(d.fp.BuildAccelerationStructuresKHR, uintptr(a0), uintptr(a1), uintptr(a2), uintptr(unsafe.Pointer(a3)), uintptr(unsafe.Pointer(a4)), 0)
+	return Result(r1)
+}
+
+func (d *DeviceDispatch) HasGetAccelerationStructureDeviceAddressKHR() bool {
+	return d.fp.GetAccelerationStructureDeviceAddressKHR != 0
+}
+func (d *DeviceDispatch) GetAccelerationStructureDeviceAddressKHR(a0 Device, a1 *AccelerationStructureDeviceAddressInfoKHR) DeviceAddress {
+	r1, _, _ := purego.Syscall6(d.fp.GetAccelerationStructureDeviceAddressKHR, uintptr(a0), uintptr(unsafe.Pointer(a1)), 0, 0, 0, 0)
+	return DeviceAddress(r1)
+}
+
+func (d *DeviceDispatch) HasCreateDeferredOperationKHR() bool {
+	return d.fp.CreateDeferredOperationKHR != 0
+}
+func (d *DeviceDispatch) CreateDeferredOperationKHR(a0 Device, a1 *AllocationCallbacks, a2 *DeferredOperationKHR) Result {
+	r1, _, _ := purego.Syscall6(d.fp.CreateDeferredOperationKHR, uintptr(a0), uintptr(unsafe.Pointer(a1)), uintptr(unsafe.Pointer(a2)), 0, 0, 0)
+	return Result(r1)
+}
+
+func (d *DeviceDispatch) HasDestroyDeferredOperationKHR() bool {
+	return d.fp.DestroyDeferredOperationKHR != 0
+}
+func (d *DeviceDispatch) DestroyDeferredOperationKHR(a0 Device, a1 DeferredOperationKHR, a2 *AllocationCallbacks) {
+	purego.Syscall6(d.fp.DestroyDeferredOperationKHR, uintptr(a0), uintptr(a1), uintptr(unsafe.Pointer(a2)), 0, 0, 0)
+}
+
+func (d *DeviceDispatch) HasGetDeferredOperationMaxConcurrencyKHR() bool {
+	return d.fp.GetDeferredOperationMaxConcurrencyKHR != 0
+}
+func (d *DeviceDispatch) GetDeferredOperationMaxConcurrencyKHR(a0 Device, a1 DeferredOperationKHR) uint32 {
+	r1, _, _ := purego.Syscall6(d.fp.GetDeferredOperationMaxConcurrencyKHR, uintptr(a0), uintptr(a1), 0, 0, 0, 0)
+	return uint32(r1)
+}
+
+func (d *DeviceDispatch) HasGetDeferredOperationResultKHR() bool {
+	return d.fp.GetDeferredOperationResultKHR != 0
+}
+func (d *DeviceDispatch) GetDeferredOperationResultKHR(a0 Device, a1 DeferredOperationKHR) Result {
+	r1, _, _ := purego.Syscall6(d.fp.GetDeferredOperationResultKHR, uintptr(a0), uintptr(a1), 0, 0, 0, 0)
+	return Result(r1)
+}
+
+func (d *DeviceDispatch) HasDeferredOperationJoinKHR() bool {
+	return d.fp.DeferredOperationJoinKHR != 0
+}
+func (d *DeviceDispatch) DeferredOperationJoinKHR(a0 Device, a1 DeferredOperationKHR) Result {
+	r1, _, _ := purego.Syscall6(d.fp.DeferredOperationJoinKHR, uintptr(a0), uintptr(a1), 0, 0, 0, 0)
+	return Result(r1)
+}
+
+func (d *DeviceDispatch) HasCmdSetCullMode() bool { return d.fp.CmdSetCullMode != 0 }
+func (d *DeviceDispatch) CmdSetCullMode(a0 CommandBuffer, a1 CullModeFlags) {
+	purego.Syscall6(d.fp.CmdSetCullMode, uintptr(a0), uintptr(a1), 0, 0, 0, 0)
+}
+
+func (d *DeviceDispatch) HasCmdSetFrontFace() bool { return d.fp.CmdSetFrontFace != 0 }
+func (d *DeviceDispatch) CmdSetFrontFace(a0 CommandBuffer, a1 FrontFace) {
+	purego.Syscall6(d.fp.CmdSetFrontFace, uintptr(a0), uintptr(a1), 0, 0, 0, 0)
+}
+
+func (d *DeviceDispatch) HasCmdSetPrimitiveTopology() bool { return d.fp.CmdSetPrimitiveTopology != 0 }
+func (d *DeviceDispatch) CmdSetPrimitiveTopology(a0 CommandBuffer, a1 PrimitiveTopology) {
+	purego.Syscall6(d.fp.CmdSetPrimitiveTopology, uintptr(a0), uintptr(a1), 0, 0, 0, 0)
+}
+
+func (d *DeviceDispatch) HasCmdSetViewportWithCount() bool { return d.fp.CmdSetViewportWithCount != 0 }
+func (d *DeviceDispatch) CmdSetViewportWithCount(a0 CommandBuffer, a1 uint32, a2 *Viewport) {
+	purego.Syscall6(d.fp.CmdSetViewportWithCount, uintptr(a0), uintptr(a1), uintptr(unsafe.Pointer(a2)), 0, 0, 0)
+}
+
+func (d *DeviceDispatch) HasCmdSetScissorWithCount() bool { return d.fp.CmdSetScissorWithCount != 0 }
+func (d *DeviceDispatch) CmdSetScissorWithCount(a0 CommandBuffer, a1 uint32, a2 *Rect2D) {
+	purego.Syscall6(d.fp.CmdSetScissorWithCount, uintptr(a0), uintptr(a1), uintptr(unsafe.Pointer(a2)), 0, 0, 0)
+}
+
+func (d *DeviceDispatch) HasCmdSetDepthTestEnable() bool { return d.fp.CmdSetDepthTestEnable != 0 }
+func (d *DeviceDispatch) CmdSetDepthTestEnable(a0 CommandBuffer, a1 Bool32) {
+	purego.Syscall6(d.fp.CmdSetDepthTestEnable, uintptr(a0), uintptr(a1), 0, 0, 0, 0)
+}
+
+func (d *DeviceDispatch) HasCmdSetDepthWriteEnable() bool { return d.fp.CmdSetDepthWriteEnable != 0 }
+func (d *DeviceDispatch) CmdSetDepthWriteEnable(a0 CommandBuffer, a1 Bool32) {
+	purego.Syscall6(d.fp.CmdSetDepthWriteEnable, uintptr(a0), uintptr(a1), 0, 0, 0, 0)
+}
+
+func (d *DeviceDispatch) HasCmdSetDepthCompareOp() bool { return d.fp.CmdSetDepthCompareOp != 0 }
+func (d *DeviceDispatch) CmdSetDepthCompareOp(a0 CommandBuffer, a1 CompareOp) {
+	purego.Syscall6(d.fp.CmdSetDepthCompareOp, uintptr(a0), uintptr(a1), 0, 0, 0, 0)
+}
+
+func (d *DeviceDispatch) HasCmdSetDepthBiasEnable() bool { return d.fp.CmdSetDepthBiasEnable != 0 }
+func (d *DeviceDispatch) CmdSetDepthBiasEnable(a0 CommandBuffer, a1 Bool32) {
+	purego.Syscall6(d.fp.CmdSetDepthBiasEnable, uintptr(a0), uintptr(a1), 0, 0, 0, 0)
+}
+
+func (d *DeviceDispatch) HasGetAccelerationStructureBuildSizesKHR() bool {
+	return d.fp.GetAccelerationStructureBuildSizesKHR != 0
+}
+func (d *DeviceDispatch) GetAccelerationStructureBuildSizesKHR(a0 Device, a1 AccelerationStructureBuildTypeKHR, a2 *AccelerationStructureBuildGeometryInfoKHR, a3 *uint32, a4 *AccelerationStructureBuildSizesInfoKHR) {
+	purego.Syscall6(d.fp.GetAccelerationStructureBuildSizesKHR, uintptr(a0), uintptr(a1), uintptr(unsafe.Pointer(a2)), uintptr(unsafe.Pointer(a3)), uintptr(unsafe.Pointer(a4)), 0)
 }
 
 func (d *DeviceDispatch) HasCmdSetEvent2KHR() bool { return d.fp.CmdSetEvent2KHR != 0 }
@@ -1269,6 +1770,11 @@ func (d *DeviceDispatch) HasQueueSubmit2KHR() bool { return d.fp.QueueSubmit2KHR
 func (d *DeviceDispatch) QueueSubmit2KHR(a0 Queue, a1 uint32, a2 *SubmitInfo2, a3 Fence) Result {
 	r1, _, _ := purego.Syscall6(d.fp.QueueSubmit2KHR, uintptr(a0), uintptr(a1), uintptr(unsafe.Pointer(a2)), uintptr(a3), 0, 0)
 	return Result(r1)
+}
+
+func (d *DeviceDispatch) HasCmdWriteTimestamp2() bool { return d.fp.CmdWriteTimestamp2 != 0 }
+func (d *DeviceDispatch) CmdWriteTimestamp2(a0 CommandBuffer, a1 PipelineStageFlags2, a2 QueryPool, a3 uint32) {
+	purego.Syscall6(d.fp.CmdWriteTimestamp2, uintptr(a0), uintptr(a1), uintptr(a2), uintptr(a3), 0, 0)
 }
 
 func (d *DeviceDispatch) HasCmdWriteTimestamp2KHR() bool { return d.fp.CmdWriteTimestamp2KHR != 0 }

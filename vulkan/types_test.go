@@ -265,6 +265,55 @@ func TestGeneratedRendererHardeningLayouts(t *testing.T) {
 	}
 }
 
+// TestGeneratedGameLayouts checks the 64-bit C ABI sizes and offsets of the
+// structures used for compute, indirect draws and ray queries.
+func TestGeneratedGameLayouts(t *testing.T) {
+	require64BitLayout(t)
+	for _, tc := range []struct {
+		name      string
+		got, want uintptr
+	}{
+		{"PhysicalDeviceVulkan11Features", unsafe.Sizeof(PhysicalDeviceVulkan11Features{}), 64},
+		{"PhysicalDeviceVulkan12Features", unsafe.Sizeof(PhysicalDeviceVulkan12Features{}), 208},
+		{"PhysicalDeviceVulkan13Features", unsafe.Sizeof(PhysicalDeviceVulkan13Features{}), 80},
+		{"DescriptorSetLayoutBindingFlagsCreateInfo", unsafe.Sizeof(DescriptorSetLayoutBindingFlagsCreateInfo{}), 32},
+		{"DrawIndirectCommand", unsafe.Sizeof(DrawIndirectCommand{}), 16},
+		{"DrawIndexedIndirectCommand", unsafe.Sizeof(DrawIndexedIndirectCommand{}), 20},
+		{"DispatchIndirectCommand", unsafe.Sizeof(DispatchIndirectCommand{}), 12},
+		{"MemoryAllocateFlagsInfo", unsafe.Sizeof(MemoryAllocateFlagsInfo{}), 24},
+		{"PipelineRenderingCreateInfo", unsafe.Sizeof(PipelineRenderingCreateInfo{}), 40},
+		{"ComputePipelineCreateInfo", unsafe.Sizeof(ComputePipelineCreateInfo{}), 96},
+		{"QueryPoolCreateInfo", unsafe.Sizeof(QueryPoolCreateInfo{}), 32},
+		{"PipelineCacheCreateInfo", unsafe.Sizeof(PipelineCacheCreateInfo{}), 40},
+		{"BufferCopy", unsafe.Sizeof(BufferCopy{}), 24},
+		{"AccelerationStructureInstanceKHR", unsafe.Sizeof(AccelerationStructureInstanceKHR{}), 64},
+		{"AccelerationStructureGeometryKHR", unsafe.Sizeof(AccelerationStructureGeometryKHR{}), 96},
+		{"AccelerationStructureBuildGeometryInfoKHR", unsafe.Sizeof(AccelerationStructureBuildGeometryInfoKHR{}), 80},
+		{"AccelerationStructureBuildRangeInfoKHR", unsafe.Sizeof(AccelerationStructureBuildRangeInfoKHR{}), 16},
+		{"AccelerationStructureBuildSizesInfoKHR", unsafe.Sizeof(AccelerationStructureBuildSizesInfoKHR{}), 40},
+		{"AccelerationStructureCreateInfoKHR", unsafe.Sizeof(AccelerationStructureCreateInfoKHR{}), 64},
+		{"WriteDescriptorSetAccelerationStructureKHR", unsafe.Sizeof(WriteDescriptorSetAccelerationStructureKHR{}), 32},
+		{"PhysicalDeviceRayQueryFeaturesKHR", unsafe.Sizeof(PhysicalDeviceRayQueryFeaturesKHR{}), 24},
+	} {
+		if tc.got != tc.want {
+			t.Errorf("%s size = %d, want %d", tc.name, tc.got, tc.want)
+		}
+	}
+	for _, tc := range []struct {
+		name      string
+		got, want uintptr
+	}{
+		{"AccelerationStructureInstanceKHR.AccelerationStructureReference", unsafe.Offsetof(AccelerationStructureInstanceKHR{}.AccelerationStructureReference), 56},
+		{"AccelerationStructureGeometryKHR.Geometry", unsafe.Offsetof(AccelerationStructureGeometryKHR{}.Geometry), 24},
+		{"AccelerationStructureGeometryKHR.Flags", unsafe.Offsetof(AccelerationStructureGeometryKHR{}.Flags), 88},
+		{"AccelerationStructureBuildGeometryInfoKHR.ScratchData", unsafe.Offsetof(AccelerationStructureBuildGeometryInfoKHR{}.ScratchData), 72},
+	} {
+		if tc.got != tc.want {
+			t.Errorf("%s offset = %d, want %d", tc.name, tc.got, tc.want)
+		}
+	}
+}
+
 func require64BitLayout(t *testing.T) {
 	t.Helper()
 	if unsafe.Sizeof(uintptr(0)) != 8 {

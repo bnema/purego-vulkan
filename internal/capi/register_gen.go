@@ -46,6 +46,8 @@ func RegisterInstance(handle uintptr, lookup LookupFunc, fptrs map[string]any) e
 	if err := registerRequired([]string{"vkGetPhysicalDeviceMemoryProperties"}, handle, lookup, fptrs); err != nil {
 		return err
 	}
+	registerOptional([]string{"vkGetPhysicalDeviceFeatures"}, handle, lookup, fptrs)
+	registerOptional([]string{"vkGetPhysicalDeviceFormatProperties"}, handle, lookup, fptrs)
 	if err := registerRequired([]string{"vkCreateDevice"}, handle, lookup, fptrs); err != nil {
 		return err
 	}
@@ -146,6 +148,7 @@ func RegisterDevice(handle uintptr, lookup LookupFunc, fptrs map[string]any) err
 	if err := registerRequired([]string{"vkResetFences"}, handle, lookup, fptrs); err != nil {
 		return err
 	}
+	registerOptional([]string{"vkGetFenceStatus"}, handle, lookup, fptrs)
 	if err := registerRequired([]string{"vkWaitForFences"}, handle, lookup, fptrs); err != nil {
 		return err
 	}
@@ -155,6 +158,10 @@ func RegisterDevice(handle uintptr, lookup LookupFunc, fptrs map[string]any) err
 	if err := registerRequired([]string{"vkDestroySemaphore"}, handle, lookup, fptrs); err != nil {
 		return err
 	}
+	registerOptional([]string{"vkCreateQueryPool"}, handle, lookup, fptrs)
+	registerOptional([]string{"vkDestroyQueryPool"}, handle, lookup, fptrs)
+	registerOptional([]string{"vkGetQueryPoolResults"}, handle, lookup, fptrs)
+	registerOptional([]string{"vkResetQueryPool"}, handle, lookup, fptrs)
 	if err := registerRequired([]string{"vkCreateBuffer"}, handle, lookup, fptrs); err != nil {
 		return err
 	}
@@ -182,9 +189,13 @@ func RegisterDevice(handle uintptr, lookup LookupFunc, fptrs map[string]any) err
 	if err := registerRequired([]string{"vkDestroyShaderModule"}, handle, lookup, fptrs); err != nil {
 		return err
 	}
+	registerOptional([]string{"vkCreatePipelineCache"}, handle, lookup, fptrs)
+	registerOptional([]string{"vkDestroyPipelineCache"}, handle, lookup, fptrs)
+	registerOptional([]string{"vkGetPipelineCacheData"}, handle, lookup, fptrs)
 	if err := registerRequired([]string{"vkCreateGraphicsPipelines"}, handle, lookup, fptrs); err != nil {
 		return err
 	}
+	registerOptional([]string{"vkCreateComputePipelines"}, handle, lookup, fptrs)
 	if err := registerRequired([]string{"vkDestroyPipeline"}, handle, lookup, fptrs); err != nil {
 		return err
 	}
@@ -212,9 +223,11 @@ func RegisterDevice(handle uintptr, lookup LookupFunc, fptrs map[string]any) err
 	if err := registerRequired([]string{"vkDestroyDescriptorPool"}, handle, lookup, fptrs); err != nil {
 		return err
 	}
+	registerOptional([]string{"vkResetDescriptorPool"}, handle, lookup, fptrs)
 	if err := registerRequired([]string{"vkAllocateDescriptorSets"}, handle, lookup, fptrs); err != nil {
 		return err
 	}
+	registerOptional([]string{"vkFreeDescriptorSets"}, handle, lookup, fptrs)
 	if err := registerRequired([]string{"vkUpdateDescriptorSets"}, handle, lookup, fptrs); err != nil {
 		return err
 	}
@@ -224,6 +237,7 @@ func RegisterDevice(handle uintptr, lookup LookupFunc, fptrs map[string]any) err
 	if err := registerRequired([]string{"vkDestroyCommandPool"}, handle, lookup, fptrs); err != nil {
 		return err
 	}
+	registerOptional([]string{"vkResetCommandPool"}, handle, lookup, fptrs)
 	if err := registerRequired([]string{"vkAllocateCommandBuffers"}, handle, lookup, fptrs); err != nil {
 		return err
 	}
@@ -242,6 +256,9 @@ func RegisterDevice(handle uintptr, lookup LookupFunc, fptrs map[string]any) err
 	if err := registerRequired([]string{"vkCmdBindPipeline"}, handle, lookup, fptrs); err != nil {
 		return err
 	}
+	registerOptional([]string{"vkCmdSetViewport"}, handle, lookup, fptrs)
+	registerOptional([]string{"vkCmdSetScissor"}, handle, lookup, fptrs)
+	registerOptional([]string{"vkCmdSetDepthBias"}, handle, lookup, fptrs)
 	if err := registerRequired([]string{"vkCmdBindDescriptorSets"}, handle, lookup, fptrs); err != nil {
 		return err
 	}
@@ -257,6 +274,11 @@ func RegisterDevice(handle uintptr, lookup LookupFunc, fptrs map[string]any) err
 	if err := registerRequired([]string{"vkCmdDrawIndexed"}, handle, lookup, fptrs); err != nil {
 		return err
 	}
+	registerOptional([]string{"vkCmdDrawIndirect"}, handle, lookup, fptrs)
+	registerOptional([]string{"vkCmdDrawIndexedIndirect"}, handle, lookup, fptrs)
+	registerOptional([]string{"vkCmdDispatch"}, handle, lookup, fptrs)
+	registerOptional([]string{"vkCmdDispatchIndirect"}, handle, lookup, fptrs)
+	registerOptional([]string{"vkCmdCopyBuffer"}, handle, lookup, fptrs)
 	if err := registerRequired([]string{"vkCmdCopyImage"}, handle, lookup, fptrs); err != nil {
 		return err
 	}
@@ -269,12 +291,16 @@ func RegisterDevice(handle uintptr, lookup LookupFunc, fptrs map[string]any) err
 	if err := registerRequired([]string{"vkCmdCopyImageToBuffer"}, handle, lookup, fptrs); err != nil {
 		return err
 	}
+	registerOptional([]string{"vkCmdUpdateBuffer"}, handle, lookup, fptrs)
+	registerOptional([]string{"vkCmdFillBuffer"}, handle, lookup, fptrs)
 	if err := registerRequired([]string{"vkCmdClearColorImage"}, handle, lookup, fptrs); err != nil {
 		return err
 	}
 	if err := registerRequired([]string{"vkCmdPipelineBarrier"}, handle, lookup, fptrs); err != nil {
 		return err
 	}
+	registerOptional([]string{"vkCmdResetQueryPool"}, handle, lookup, fptrs)
+	registerOptional([]string{"vkCmdWriteTimestamp"}, handle, lookup, fptrs)
 	if err := registerRequired([]string{"vkCmdPushConstants"}, handle, lookup, fptrs); err != nil {
 		return err
 	}
@@ -287,14 +313,14 @@ func RegisterDevice(handle uintptr, lookup LookupFunc, fptrs map[string]any) err
 	registerOptional([]string{"vkGetMemoryFdPropertiesKHR"}, handle, lookup, fptrs)
 	registerOptional([]string{"vkGetSemaphoreFdKHR"}, handle, lookup, fptrs)
 	registerOptional([]string{"vkImportSemaphoreFdKHR"}, handle, lookup, fptrs)
-	registerOptional([]string{"vkBindBufferMemory2KHR"}, handle, lookup, fptrs)
+	registerOptional([]string{"vkBindBufferMemory2", "vkBindBufferMemory2KHR"}, handle, lookup, fptrs)
 	if err := registerRequired([]string{"vkBindImageMemory2", "vkBindImageMemory2KHR"}, handle, lookup, fptrs); err != nil {
 		return err
 	}
 	registerOptional([]string{"vkGetDeviceGroupPresentCapabilitiesKHR"}, handle, lookup, fptrs)
 	registerOptional([]string{"vkGetDeviceGroupSurfacePresentModesKHR"}, handle, lookup, fptrs)
 	registerOptional([]string{"vkAcquireNextImage2KHR"}, handle, lookup, fptrs)
-	registerOptional([]string{"vkGetBufferMemoryRequirements2KHR"}, handle, lookup, fptrs)
+	registerOptional([]string{"vkGetBufferMemoryRequirements2", "vkGetBufferMemoryRequirements2KHR"}, handle, lookup, fptrs)
 	if err := registerRequired([]string{"vkGetImageMemoryRequirements2", "vkGetImageMemoryRequirements2KHR"}, handle, lookup, fptrs); err != nil {
 		return err
 	}
@@ -310,13 +336,46 @@ func RegisterDevice(handle uintptr, lookup LookupFunc, fptrs map[string]any) err
 	registerOptional([]string{"vkGetSemaphoreCounterValue", "vkGetSemaphoreCounterValueKHR"}, handle, lookup, fptrs)
 	registerOptional([]string{"vkWaitSemaphores", "vkWaitSemaphoresKHR"}, handle, lookup, fptrs)
 	registerOptional([]string{"vkSignalSemaphore", "vkSignalSemaphoreKHR"}, handle, lookup, fptrs)
+	registerOptional([]string{"vkCmdDrawIndirectCount"}, handle, lookup, fptrs)
+	registerOptional([]string{"vkCmdDrawIndexedIndirectCount"}, handle, lookup, fptrs)
+	registerOptional([]string{"vkDestroyAccelerationStructureKHR"}, handle, lookup, fptrs)
+	registerOptional([]string{"vkCmdCopyAccelerationStructureKHR"}, handle, lookup, fptrs)
+	registerOptional([]string{"vkCopyAccelerationStructureKHR"}, handle, lookup, fptrs)
+	registerOptional([]string{"vkCmdCopyAccelerationStructureToMemoryKHR"}, handle, lookup, fptrs)
+	registerOptional([]string{"vkCopyAccelerationStructureToMemoryKHR"}, handle, lookup, fptrs)
+	registerOptional([]string{"vkCmdCopyMemoryToAccelerationStructureKHR"}, handle, lookup, fptrs)
+	registerOptional([]string{"vkCopyMemoryToAccelerationStructureKHR"}, handle, lookup, fptrs)
+	registerOptional([]string{"vkCmdWriteAccelerationStructuresPropertiesKHR"}, handle, lookup, fptrs)
+	registerOptional([]string{"vkWriteAccelerationStructuresPropertiesKHR"}, handle, lookup, fptrs)
+	registerOptional([]string{"vkGetDeviceAccelerationStructureCompatibilityKHR"}, handle, lookup, fptrs)
 	registerOptional([]string{"vkGetImageDrmFormatModifierPropertiesEXT"}, handle, lookup, fptrs)
+	registerOptional([]string{"vkGetBufferDeviceAddress"}, handle, lookup, fptrs)
+	registerOptional([]string{"vkCreateAccelerationStructureKHR"}, handle, lookup, fptrs)
+	registerOptional([]string{"vkCmdBuildAccelerationStructuresKHR"}, handle, lookup, fptrs)
+	registerOptional([]string{"vkCmdBuildAccelerationStructuresIndirectKHR"}, handle, lookup, fptrs)
+	registerOptional([]string{"vkBuildAccelerationStructuresKHR"}, handle, lookup, fptrs)
+	registerOptional([]string{"vkGetAccelerationStructureDeviceAddressKHR"}, handle, lookup, fptrs)
+	registerOptional([]string{"vkCreateDeferredOperationKHR"}, handle, lookup, fptrs)
+	registerOptional([]string{"vkDestroyDeferredOperationKHR"}, handle, lookup, fptrs)
+	registerOptional([]string{"vkGetDeferredOperationMaxConcurrencyKHR"}, handle, lookup, fptrs)
+	registerOptional([]string{"vkGetDeferredOperationResultKHR"}, handle, lookup, fptrs)
+	registerOptional([]string{"vkDeferredOperationJoinKHR"}, handle, lookup, fptrs)
+	registerOptional([]string{"vkCmdSetCullMode"}, handle, lookup, fptrs)
+	registerOptional([]string{"vkCmdSetFrontFace"}, handle, lookup, fptrs)
+	registerOptional([]string{"vkCmdSetPrimitiveTopology"}, handle, lookup, fptrs)
+	registerOptional([]string{"vkCmdSetViewportWithCount"}, handle, lookup, fptrs)
+	registerOptional([]string{"vkCmdSetScissorWithCount"}, handle, lookup, fptrs)
+	registerOptional([]string{"vkCmdSetDepthTestEnable"}, handle, lookup, fptrs)
+	registerOptional([]string{"vkCmdSetDepthWriteEnable"}, handle, lookup, fptrs)
+	registerOptional([]string{"vkCmdSetDepthCompareOp"}, handle, lookup, fptrs)
+	registerOptional([]string{"vkCmdSetDepthBiasEnable"}, handle, lookup, fptrs)
+	registerOptional([]string{"vkGetAccelerationStructureBuildSizesKHR"}, handle, lookup, fptrs)
 	registerOptional([]string{"vkCmdSetEvent2KHR"}, handle, lookup, fptrs)
 	registerOptional([]string{"vkCmdResetEvent2KHR"}, handle, lookup, fptrs)
 	registerOptional([]string{"vkCmdWaitEvents2KHR"}, handle, lookup, fptrs)
 	registerOptional([]string{"vkCmdPipelineBarrier2", "vkCmdPipelineBarrier2KHR"}, handle, lookup, fptrs)
 	registerOptional([]string{"vkQueueSubmit2", "vkQueueSubmit2KHR"}, handle, lookup, fptrs)
-	registerOptional([]string{"vkCmdWriteTimestamp2KHR"}, handle, lookup, fptrs)
+	registerOptional([]string{"vkCmdWriteTimestamp2", "vkCmdWriteTimestamp2KHR"}, handle, lookup, fptrs)
 	if err := registerRequired([]string{"vkCmdBeginRendering", "vkCmdBeginRenderingKHR"}, handle, lookup, fptrs); err != nil {
 		return err
 	}

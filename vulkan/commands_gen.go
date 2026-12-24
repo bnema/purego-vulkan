@@ -12,6 +12,8 @@ var VkGetInstanceProcAddr func(Instance, *byte) PFN_vkVoidFunction
 var VkGetPhysicalDeviceProperties func(PhysicalDevice, *PhysicalDeviceProperties)
 var VkGetPhysicalDeviceQueueFamilyProperties func(PhysicalDevice, *uint32, *QueueFamilyProperties)
 var VkGetPhysicalDeviceMemoryProperties func(PhysicalDevice, *PhysicalDeviceMemoryProperties)
+var VkGetPhysicalDeviceFeatures func(PhysicalDevice, *PhysicalDeviceFeatures)
+var VkGetPhysicalDeviceFormatProperties func(PhysicalDevice, Format, *FormatProperties)
 var VkCreateDevice func(PhysicalDevice, *DeviceCreateInfo, *AllocationCallbacks, *Device) Result
 var VkDestroyDevice func(Device, *AllocationCallbacks)
 var VkEnumerateInstanceVersion func(*uint32) Result
@@ -35,9 +37,14 @@ var VkBindImageMemory func(Device, Image, DeviceMemory, DeviceSize) Result
 var VkCreateFence func(Device, *FenceCreateInfo, *AllocationCallbacks, *Fence) Result
 var VkDestroyFence func(Device, Fence, *AllocationCallbacks)
 var VkResetFences func(Device, uint32, *Fence) Result
+var VkGetFenceStatus func(Device, Fence) Result
 var VkWaitForFences func(Device, uint32, *Fence, Bool32, uint64) Result
 var VkCreateSemaphore func(Device, *SemaphoreCreateInfo, *AllocationCallbacks, *Semaphore) Result
 var VkDestroySemaphore func(Device, Semaphore, *AllocationCallbacks)
+var VkCreateQueryPool func(Device, *QueryPoolCreateInfo, *AllocationCallbacks, *QueryPool) Result
+var VkDestroyQueryPool func(Device, QueryPool, *AllocationCallbacks)
+var VkGetQueryPoolResults func(Device, QueryPool, uint32, uint32, uintptr, unsafe.Pointer, DeviceSize, QueryResultFlags) Result
+var VkResetQueryPool func(Device, QueryPool, uint32, uint32)
 var VkCreateBuffer func(Device, *BufferCreateInfo, *AllocationCallbacks, *Buffer) Result
 var VkDestroyBuffer func(Device, Buffer, *AllocationCallbacks)
 var VkCreateImage func(Device, *ImageCreateInfo, *AllocationCallbacks, *Image) Result
@@ -47,7 +54,11 @@ var VkCreateImageView func(Device, *ImageViewCreateInfo, *AllocationCallbacks, *
 var VkDestroyImageView func(Device, ImageView, *AllocationCallbacks)
 var VkCreateShaderModule func(Device, *ShaderModuleCreateInfo, *AllocationCallbacks, *ShaderModule) Result
 var VkDestroyShaderModule func(Device, ShaderModule, *AllocationCallbacks)
+var VkCreatePipelineCache func(Device, *PipelineCacheCreateInfo, *AllocationCallbacks, *PipelineCache) Result
+var VkDestroyPipelineCache func(Device, PipelineCache, *AllocationCallbacks)
+var VkGetPipelineCacheData func(Device, PipelineCache, *uintptr, unsafe.Pointer) Result
 var VkCreateGraphicsPipelines func(Device, PipelineCache, uint32, *GraphicsPipelineCreateInfo, *AllocationCallbacks, *Pipeline) Result
+var VkCreateComputePipelines func(Device, PipelineCache, uint32, *ComputePipelineCreateInfo, *AllocationCallbacks, *Pipeline) Result
 var VkDestroyPipeline func(Device, Pipeline, *AllocationCallbacks)
 var VkCreatePipelineLayout func(Device, *PipelineLayoutCreateInfo, *AllocationCallbacks, *PipelineLayout) Result
 var VkDestroyPipelineLayout func(Device, PipelineLayout, *AllocationCallbacks)
@@ -57,27 +68,42 @@ var VkCreateDescriptorSetLayout func(Device, *DescriptorSetLayoutCreateInfo, *Al
 var VkDestroyDescriptorSetLayout func(Device, DescriptorSetLayout, *AllocationCallbacks)
 var VkCreateDescriptorPool func(Device, *DescriptorPoolCreateInfo, *AllocationCallbacks, *DescriptorPool) Result
 var VkDestroyDescriptorPool func(Device, DescriptorPool, *AllocationCallbacks)
+var VkResetDescriptorPool func(Device, DescriptorPool, DescriptorPoolResetFlags) Result
 var VkAllocateDescriptorSets func(Device, *DescriptorSetAllocateInfo, *DescriptorSet) Result
+var VkFreeDescriptorSets func(Device, DescriptorPool, uint32, *DescriptorSet) Result
 var VkUpdateDescriptorSets func(Device, uint32, *WriteDescriptorSet, uint32, *CopyDescriptorSet)
 var VkCreateCommandPool func(Device, *CommandPoolCreateInfo, *AllocationCallbacks, *CommandPool) Result
 var VkDestroyCommandPool func(Device, CommandPool, *AllocationCallbacks)
+var VkResetCommandPool func(Device, CommandPool, CommandPoolResetFlags) Result
 var VkAllocateCommandBuffers func(Device, *CommandBufferAllocateInfo, *CommandBuffer) Result
 var VkFreeCommandBuffers func(Device, CommandPool, uint32, *CommandBuffer)
 var VkBeginCommandBuffer func(CommandBuffer, *CommandBufferBeginInfo) Result
 var VkEndCommandBuffer func(CommandBuffer) Result
 var VkResetCommandBuffer func(CommandBuffer, CommandBufferResetFlags) Result
 var VkCmdBindPipeline func(CommandBuffer, PipelineBindPoint, Pipeline)
+var VkCmdSetViewport func(CommandBuffer, uint32, uint32, *Viewport)
+var VkCmdSetScissor func(CommandBuffer, uint32, uint32, *Rect2D)
+var VkCmdSetDepthBias func(CommandBuffer, float32, float32, float32)
 var VkCmdBindDescriptorSets func(CommandBuffer, PipelineBindPoint, PipelineLayout, uint32, uint32, *DescriptorSet, uint32, *uint32)
 var VkCmdBindIndexBuffer func(CommandBuffer, Buffer, DeviceSize, IndexType)
 var VkCmdBindVertexBuffers func(CommandBuffer, uint32, uint32, *Buffer, *DeviceSize)
 var VkCmdDraw func(CommandBuffer, uint32, uint32, uint32, uint32)
 var VkCmdDrawIndexed func(CommandBuffer, uint32, uint32, uint32, int32, uint32)
+var VkCmdDrawIndirect func(CommandBuffer, Buffer, DeviceSize, uint32, uint32)
+var VkCmdDrawIndexedIndirect func(CommandBuffer, Buffer, DeviceSize, uint32, uint32)
+var VkCmdDispatch func(CommandBuffer, uint32, uint32, uint32)
+var VkCmdDispatchIndirect func(CommandBuffer, Buffer, DeviceSize)
+var VkCmdCopyBuffer func(CommandBuffer, Buffer, Buffer, uint32, *BufferCopy)
 var VkCmdCopyImage func(CommandBuffer, Image, ImageLayout, Image, ImageLayout, uint32, *ImageCopy)
 var VkCmdBlitImage func(CommandBuffer, Image, ImageLayout, Image, ImageLayout, uint32, *ImageBlit, Filter)
 var VkCmdCopyBufferToImage func(CommandBuffer, Buffer, Image, ImageLayout, uint32, *BufferImageCopy)
 var VkCmdCopyImageToBuffer func(CommandBuffer, Image, ImageLayout, Buffer, uint32, *BufferImageCopy)
+var VkCmdUpdateBuffer func(CommandBuffer, Buffer, DeviceSize, DeviceSize, unsafe.Pointer)
+var VkCmdFillBuffer func(CommandBuffer, Buffer, DeviceSize, DeviceSize, uint32)
 var VkCmdClearColorImage func(CommandBuffer, Image, ImageLayout, *ClearColorValue, uint32, *ImageSubresourceRange)
 var VkCmdPipelineBarrier func(CommandBuffer, PipelineStageFlags, PipelineStageFlags, DependencyFlags, uint32, *MemoryBarrier, uint32, *BufferMemoryBarrier, uint32, *ImageMemoryBarrier)
+var VkCmdResetQueryPool func(CommandBuffer, QueryPool, uint32, uint32)
+var VkCmdWriteTimestamp func(CommandBuffer, PipelineStageFlagBits, QueryPool, uint32)
 var VkCmdPushConstants func(CommandBuffer, PipelineLayout, ShaderStageFlags, uint32, uint32, unsafe.Pointer)
 var VkDestroySurfaceKHR func(Instance, SurfaceKHR, *AllocationCallbacks)
 var VkGetPhysicalDeviceSurfaceSupportKHR func(PhysicalDevice, uint32, SurfaceKHR, *Bool32) Result
@@ -114,6 +140,7 @@ var VkGetMemoryFdPropertiesKHR func(Device, ExternalMemoryHandleTypeFlagBits, in
 var VkGetPhysicalDeviceExternalSemaphorePropertiesKHR func(PhysicalDevice, *PhysicalDeviceExternalSemaphoreInfo, *ExternalSemaphoreProperties)
 var VkGetSemaphoreFdKHR func(Device, *SemaphoreGetFdInfoKHR, *int32) Result
 var VkImportSemaphoreFdKHR func(Device, *ImportSemaphoreFdInfoKHR) Result
+var VkBindBufferMemory2 func(Device, uint32, *BindBufferMemoryInfo) Result
 var VkBindBufferMemory2KHR func(Device, uint32, *BindBufferMemoryInfo) Result
 var VkBindImageMemory2 func(Device, uint32, *BindImageMemoryInfo) Result
 var VkBindImageMemory2KHR func(Device, uint32, *BindImageMemoryInfo) Result
@@ -121,6 +148,7 @@ var VkGetDeviceGroupPresentCapabilitiesKHR func(Device, *DeviceGroupPresentCapab
 var VkGetDeviceGroupSurfacePresentModesKHR func(Device, SurfaceKHR, *DeviceGroupPresentModeFlagsKHR) Result
 var VkAcquireNextImage2KHR func(Device, *AcquireNextImageInfoKHR, *uint32) Result
 var VkGetPhysicalDevicePresentRectanglesKHR func(PhysicalDevice, SurfaceKHR, *uint32, *Rect2D) Result
+var VkGetBufferMemoryRequirements2 func(Device, *BufferMemoryRequirementsInfo2, *MemoryRequirements2)
 var VkGetBufferMemoryRequirements2KHR func(Device, *BufferMemoryRequirementsInfo2, *MemoryRequirements2)
 var VkGetImageMemoryRequirements2 func(Device, *ImageMemoryRequirementsInfo2, *MemoryRequirements2)
 var VkGetImageMemoryRequirements2KHR func(Device, *ImageMemoryRequirementsInfo2, *MemoryRequirements2)
@@ -142,7 +170,40 @@ var VkWaitSemaphores func(Device, *SemaphoreWaitInfo, uint64) Result
 var VkWaitSemaphoresKHR func(Device, *SemaphoreWaitInfo, uint64) Result
 var VkSignalSemaphore func(Device, *SemaphoreSignalInfo) Result
 var VkSignalSemaphoreKHR func(Device, *SemaphoreSignalInfo) Result
+var VkCmdDrawIndirectCount func(CommandBuffer, Buffer, DeviceSize, Buffer, DeviceSize, uint32, uint32)
+var VkCmdDrawIndexedIndirectCount func(CommandBuffer, Buffer, DeviceSize, Buffer, DeviceSize, uint32, uint32)
+var VkDestroyAccelerationStructureKHR func(Device, AccelerationStructureKHR, *AllocationCallbacks)
+var VkCmdCopyAccelerationStructureKHR func(CommandBuffer, *CopyAccelerationStructureInfoKHR)
+var VkCopyAccelerationStructureKHR func(Device, DeferredOperationKHR, *CopyAccelerationStructureInfoKHR) Result
+var VkCmdCopyAccelerationStructureToMemoryKHR func(CommandBuffer, *CopyAccelerationStructureToMemoryInfoKHR)
+var VkCopyAccelerationStructureToMemoryKHR func(Device, DeferredOperationKHR, *CopyAccelerationStructureToMemoryInfoKHR) Result
+var VkCmdCopyMemoryToAccelerationStructureKHR func(CommandBuffer, *CopyMemoryToAccelerationStructureInfoKHR)
+var VkCopyMemoryToAccelerationStructureKHR func(Device, DeferredOperationKHR, *CopyMemoryToAccelerationStructureInfoKHR) Result
+var VkCmdWriteAccelerationStructuresPropertiesKHR func(CommandBuffer, uint32, *AccelerationStructureKHR, QueryType, QueryPool, uint32)
+var VkWriteAccelerationStructuresPropertiesKHR func(Device, uint32, *AccelerationStructureKHR, QueryType, uintptr, unsafe.Pointer, uintptr) Result
+var VkGetDeviceAccelerationStructureCompatibilityKHR func(Device, *AccelerationStructureVersionInfoKHR, *AccelerationStructureCompatibilityKHR)
 var VkGetImageDrmFormatModifierPropertiesEXT func(Device, Image, *ImageDrmFormatModifierPropertiesEXT) Result
+var VkGetBufferDeviceAddress func(Device, *BufferDeviceAddressInfo) DeviceAddress
+var VkCreateAccelerationStructureKHR func(Device, *AccelerationStructureCreateInfoKHR, *AllocationCallbacks, *AccelerationStructureKHR) Result
+var VkCmdBuildAccelerationStructuresKHR func(CommandBuffer, uint32, *AccelerationStructureBuildGeometryInfoKHR, **AccelerationStructureBuildRangeInfoKHR)
+var VkCmdBuildAccelerationStructuresIndirectKHR func(CommandBuffer, uint32, *AccelerationStructureBuildGeometryInfoKHR, *DeviceAddress, *uint32, **uint32)
+var VkBuildAccelerationStructuresKHR func(Device, DeferredOperationKHR, uint32, *AccelerationStructureBuildGeometryInfoKHR, **AccelerationStructureBuildRangeInfoKHR) Result
+var VkGetAccelerationStructureDeviceAddressKHR func(Device, *AccelerationStructureDeviceAddressInfoKHR) DeviceAddress
+var VkCreateDeferredOperationKHR func(Device, *AllocationCallbacks, *DeferredOperationKHR) Result
+var VkDestroyDeferredOperationKHR func(Device, DeferredOperationKHR, *AllocationCallbacks)
+var VkGetDeferredOperationMaxConcurrencyKHR func(Device, DeferredOperationKHR) uint32
+var VkGetDeferredOperationResultKHR func(Device, DeferredOperationKHR) Result
+var VkDeferredOperationJoinKHR func(Device, DeferredOperationKHR) Result
+var VkCmdSetCullMode func(CommandBuffer, CullModeFlags)
+var VkCmdSetFrontFace func(CommandBuffer, FrontFace)
+var VkCmdSetPrimitiveTopology func(CommandBuffer, PrimitiveTopology)
+var VkCmdSetViewportWithCount func(CommandBuffer, uint32, *Viewport)
+var VkCmdSetScissorWithCount func(CommandBuffer, uint32, *Rect2D)
+var VkCmdSetDepthTestEnable func(CommandBuffer, Bool32)
+var VkCmdSetDepthWriteEnable func(CommandBuffer, Bool32)
+var VkCmdSetDepthCompareOp func(CommandBuffer, CompareOp)
+var VkCmdSetDepthBiasEnable func(CommandBuffer, Bool32)
+var VkGetAccelerationStructureBuildSizesKHR func(Device, AccelerationStructureBuildTypeKHR, *AccelerationStructureBuildGeometryInfoKHR, *uint32, *AccelerationStructureBuildSizesInfoKHR)
 var VkCmdSetEvent2KHR func(CommandBuffer, Event, *DependencyInfo)
 var VkCmdResetEvent2KHR func(CommandBuffer, Event, PipelineStageFlags2)
 var VkCmdWaitEvents2KHR func(CommandBuffer, uint32, *Event, *DependencyInfo)
@@ -150,6 +211,7 @@ var VkCmdPipelineBarrier2 func(CommandBuffer, *DependencyInfo)
 var VkCmdPipelineBarrier2KHR func(CommandBuffer, *DependencyInfo)
 var VkQueueSubmit2 func(Queue, uint32, *SubmitInfo2, Fence) Result
 var VkQueueSubmit2KHR func(Queue, uint32, *SubmitInfo2, Fence) Result
+var VkCmdWriteTimestamp2 func(CommandBuffer, PipelineStageFlags2, QueryPool, uint32)
 var VkCmdWriteTimestamp2KHR func(CommandBuffer, PipelineStageFlags2, QueryPool, uint32)
 var VkCmdBeginRendering func(CommandBuffer, *RenderingInfo)
 var VkCmdBeginRenderingKHR func(CommandBuffer, *RenderingInfo)
@@ -174,6 +236,8 @@ func instanceCommandPointers() map[string]any {
 		"vkGetPhysicalDeviceProperties":                      &VkGetPhysicalDeviceProperties,
 		"vkGetPhysicalDeviceQueueFamilyProperties":           &VkGetPhysicalDeviceQueueFamilyProperties,
 		"vkGetPhysicalDeviceMemoryProperties":                &VkGetPhysicalDeviceMemoryProperties,
+		"vkGetPhysicalDeviceFeatures":                        &VkGetPhysicalDeviceFeatures,
+		"vkGetPhysicalDeviceFormatProperties":                &VkGetPhysicalDeviceFormatProperties,
 		"vkCreateDevice":                                     &VkCreateDevice,
 		"vkEnumerateDeviceExtensionProperties":               &VkEnumerateDeviceExtensionProperties,
 		"vkDestroySurfaceKHR":                                &VkDestroySurfaceKHR,
@@ -211,113 +275,173 @@ func instanceCommandPointers() map[string]any {
 
 func deviceCommandPointers() map[string]any {
 	return map[string]any{
-		"vkDestroyDevice":                          &VkDestroyDevice,
-		"vkGetDeviceQueue":                         &VkGetDeviceQueue,
-		"vkQueueSubmit":                            &VkQueueSubmit,
-		"vkQueueWaitIdle":                          &VkQueueWaitIdle,
-		"vkDeviceWaitIdle":                         &VkDeviceWaitIdle,
-		"vkAllocateMemory":                         &VkAllocateMemory,
-		"vkFreeMemory":                             &VkFreeMemory,
-		"vkMapMemory":                              &VkMapMemory,
-		"vkUnmapMemory":                            &VkUnmapMemory,
-		"vkFlushMappedMemoryRanges":                &VkFlushMappedMemoryRanges,
-		"vkInvalidateMappedMemoryRanges":           &VkInvalidateMappedMemoryRanges,
-		"vkGetBufferMemoryRequirements":            &VkGetBufferMemoryRequirements,
-		"vkBindBufferMemory":                       &VkBindBufferMemory,
-		"vkGetImageMemoryRequirements":             &VkGetImageMemoryRequirements,
-		"vkBindImageMemory":                        &VkBindImageMemory,
-		"vkCreateFence":                            &VkCreateFence,
-		"vkDestroyFence":                           &VkDestroyFence,
-		"vkResetFences":                            &VkResetFences,
-		"vkWaitForFences":                          &VkWaitForFences,
-		"vkCreateSemaphore":                        &VkCreateSemaphore,
-		"vkDestroySemaphore":                       &VkDestroySemaphore,
-		"vkCreateBuffer":                           &VkCreateBuffer,
-		"vkDestroyBuffer":                          &VkDestroyBuffer,
-		"vkCreateImage":                            &VkCreateImage,
-		"vkDestroyImage":                           &VkDestroyImage,
-		"vkGetImageSubresourceLayout":              &VkGetImageSubresourceLayout,
-		"vkCreateImageView":                        &VkCreateImageView,
-		"vkDestroyImageView":                       &VkDestroyImageView,
-		"vkCreateShaderModule":                     &VkCreateShaderModule,
-		"vkDestroyShaderModule":                    &VkDestroyShaderModule,
-		"vkCreateGraphicsPipelines":                &VkCreateGraphicsPipelines,
-		"vkDestroyPipeline":                        &VkDestroyPipeline,
-		"vkCreatePipelineLayout":                   &VkCreatePipelineLayout,
-		"vkDestroyPipelineLayout":                  &VkDestroyPipelineLayout,
-		"vkCreateSampler":                          &VkCreateSampler,
-		"vkDestroySampler":                         &VkDestroySampler,
-		"vkCreateDescriptorSetLayout":              &VkCreateDescriptorSetLayout,
-		"vkDestroyDescriptorSetLayout":             &VkDestroyDescriptorSetLayout,
-		"vkCreateDescriptorPool":                   &VkCreateDescriptorPool,
-		"vkDestroyDescriptorPool":                  &VkDestroyDescriptorPool,
-		"vkAllocateDescriptorSets":                 &VkAllocateDescriptorSets,
-		"vkUpdateDescriptorSets":                   &VkUpdateDescriptorSets,
-		"vkCreateCommandPool":                      &VkCreateCommandPool,
-		"vkDestroyCommandPool":                     &VkDestroyCommandPool,
-		"vkAllocateCommandBuffers":                 &VkAllocateCommandBuffers,
-		"vkFreeCommandBuffers":                     &VkFreeCommandBuffers,
-		"vkBeginCommandBuffer":                     &VkBeginCommandBuffer,
-		"vkEndCommandBuffer":                       &VkEndCommandBuffer,
-		"vkResetCommandBuffer":                     &VkResetCommandBuffer,
-		"vkCmdBindPipeline":                        &VkCmdBindPipeline,
-		"vkCmdBindDescriptorSets":                  &VkCmdBindDescriptorSets,
-		"vkCmdBindIndexBuffer":                     &VkCmdBindIndexBuffer,
-		"vkCmdBindVertexBuffers":                   &VkCmdBindVertexBuffers,
-		"vkCmdDraw":                                &VkCmdDraw,
-		"vkCmdDrawIndexed":                         &VkCmdDrawIndexed,
-		"vkCmdCopyImage":                           &VkCmdCopyImage,
-		"vkCmdBlitImage":                           &VkCmdBlitImage,
-		"vkCmdCopyBufferToImage":                   &VkCmdCopyBufferToImage,
-		"vkCmdCopyImageToBuffer":                   &VkCmdCopyImageToBuffer,
-		"vkCmdClearColorImage":                     &VkCmdClearColorImage,
-		"vkCmdPipelineBarrier":                     &VkCmdPipelineBarrier,
-		"vkCmdPushConstants":                       &VkCmdPushConstants,
-		"vkCreateSwapchainKHR":                     &VkCreateSwapchainKHR,
-		"vkDestroySwapchainKHR":                    &VkDestroySwapchainKHR,
-		"vkGetSwapchainImagesKHR":                  &VkGetSwapchainImagesKHR,
-		"vkAcquireNextImageKHR":                    &VkAcquireNextImageKHR,
-		"vkQueuePresentKHR":                        &VkQueuePresentKHR,
-		"vkGetMemoryFdKHR":                         &VkGetMemoryFdKHR,
-		"vkGetMemoryFdPropertiesKHR":               &VkGetMemoryFdPropertiesKHR,
-		"vkGetSemaphoreFdKHR":                      &VkGetSemaphoreFdKHR,
-		"vkImportSemaphoreFdKHR":                   &VkImportSemaphoreFdKHR,
-		"vkBindBufferMemory2KHR":                   &VkBindBufferMemory2KHR,
-		"vkBindImageMemory2":                       &VkBindImageMemory2,
-		"vkBindImageMemory2KHR":                    &VkBindImageMemory2KHR,
-		"vkGetDeviceGroupPresentCapabilitiesKHR":   &VkGetDeviceGroupPresentCapabilitiesKHR,
-		"vkGetDeviceGroupSurfacePresentModesKHR":   &VkGetDeviceGroupSurfacePresentModesKHR,
-		"vkAcquireNextImage2KHR":                   &VkAcquireNextImage2KHR,
-		"vkGetBufferMemoryRequirements2KHR":        &VkGetBufferMemoryRequirements2KHR,
-		"vkGetImageMemoryRequirements2":            &VkGetImageMemoryRequirements2,
-		"vkGetImageMemoryRequirements2KHR":         &VkGetImageMemoryRequirements2KHR,
-		"vkGetImageSparseMemoryRequirements2KHR":   &VkGetImageSparseMemoryRequirements2KHR,
-		"vkSetDebugUtilsObjectNameEXT":             &VkSetDebugUtilsObjectNameEXT,
-		"vkSetDebugUtilsObjectTagEXT":              &VkSetDebugUtilsObjectTagEXT,
-		"vkQueueBeginDebugUtilsLabelEXT":           &VkQueueBeginDebugUtilsLabelEXT,
-		"vkQueueEndDebugUtilsLabelEXT":             &VkQueueEndDebugUtilsLabelEXT,
-		"vkQueueInsertDebugUtilsLabelEXT":          &VkQueueInsertDebugUtilsLabelEXT,
-		"vkCmdBeginDebugUtilsLabelEXT":             &VkCmdBeginDebugUtilsLabelEXT,
-		"vkCmdEndDebugUtilsLabelEXT":               &VkCmdEndDebugUtilsLabelEXT,
-		"vkCmdInsertDebugUtilsLabelEXT":            &VkCmdInsertDebugUtilsLabelEXT,
-		"vkGetSemaphoreCounterValue":               &VkGetSemaphoreCounterValue,
-		"vkGetSemaphoreCounterValueKHR":            &VkGetSemaphoreCounterValueKHR,
-		"vkWaitSemaphores":                         &VkWaitSemaphores,
-		"vkWaitSemaphoresKHR":                      &VkWaitSemaphoresKHR,
-		"vkSignalSemaphore":                        &VkSignalSemaphore,
-		"vkSignalSemaphoreKHR":                     &VkSignalSemaphoreKHR,
-		"vkGetImageDrmFormatModifierPropertiesEXT": &VkGetImageDrmFormatModifierPropertiesEXT,
-		"vkCmdSetEvent2KHR":                        &VkCmdSetEvent2KHR,
-		"vkCmdResetEvent2KHR":                      &VkCmdResetEvent2KHR,
-		"vkCmdWaitEvents2KHR":                      &VkCmdWaitEvents2KHR,
-		"vkCmdPipelineBarrier2":                    &VkCmdPipelineBarrier2,
-		"vkCmdPipelineBarrier2KHR":                 &VkCmdPipelineBarrier2KHR,
-		"vkQueueSubmit2":                           &VkQueueSubmit2,
-		"vkQueueSubmit2KHR":                        &VkQueueSubmit2KHR,
-		"vkCmdWriteTimestamp2KHR":                  &VkCmdWriteTimestamp2KHR,
-		"vkCmdBeginRendering":                      &VkCmdBeginRendering,
-		"vkCmdBeginRenderingKHR":                   &VkCmdBeginRenderingKHR,
-		"vkCmdEndRendering":                        &VkCmdEndRendering,
-		"vkCmdEndRenderingKHR":                     &VkCmdEndRenderingKHR,
+		"vkDestroyDevice":                                  &VkDestroyDevice,
+		"vkGetDeviceQueue":                                 &VkGetDeviceQueue,
+		"vkQueueSubmit":                                    &VkQueueSubmit,
+		"vkQueueWaitIdle":                                  &VkQueueWaitIdle,
+		"vkDeviceWaitIdle":                                 &VkDeviceWaitIdle,
+		"vkAllocateMemory":                                 &VkAllocateMemory,
+		"vkFreeMemory":                                     &VkFreeMemory,
+		"vkMapMemory":                                      &VkMapMemory,
+		"vkUnmapMemory":                                    &VkUnmapMemory,
+		"vkFlushMappedMemoryRanges":                        &VkFlushMappedMemoryRanges,
+		"vkInvalidateMappedMemoryRanges":                   &VkInvalidateMappedMemoryRanges,
+		"vkGetBufferMemoryRequirements":                    &VkGetBufferMemoryRequirements,
+		"vkBindBufferMemory":                               &VkBindBufferMemory,
+		"vkGetImageMemoryRequirements":                     &VkGetImageMemoryRequirements,
+		"vkBindImageMemory":                                &VkBindImageMemory,
+		"vkCreateFence":                                    &VkCreateFence,
+		"vkDestroyFence":                                   &VkDestroyFence,
+		"vkResetFences":                                    &VkResetFences,
+		"vkGetFenceStatus":                                 &VkGetFenceStatus,
+		"vkWaitForFences":                                  &VkWaitForFences,
+		"vkCreateSemaphore":                                &VkCreateSemaphore,
+		"vkDestroySemaphore":                               &VkDestroySemaphore,
+		"vkCreateQueryPool":                                &VkCreateQueryPool,
+		"vkDestroyQueryPool":                               &VkDestroyQueryPool,
+		"vkGetQueryPoolResults":                            &VkGetQueryPoolResults,
+		"vkResetQueryPool":                                 &VkResetQueryPool,
+		"vkCreateBuffer":                                   &VkCreateBuffer,
+		"vkDestroyBuffer":                                  &VkDestroyBuffer,
+		"vkCreateImage":                                    &VkCreateImage,
+		"vkDestroyImage":                                   &VkDestroyImage,
+		"vkGetImageSubresourceLayout":                      &VkGetImageSubresourceLayout,
+		"vkCreateImageView":                                &VkCreateImageView,
+		"vkDestroyImageView":                               &VkDestroyImageView,
+		"vkCreateShaderModule":                             &VkCreateShaderModule,
+		"vkDestroyShaderModule":                            &VkDestroyShaderModule,
+		"vkCreatePipelineCache":                            &VkCreatePipelineCache,
+		"vkDestroyPipelineCache":                           &VkDestroyPipelineCache,
+		"vkGetPipelineCacheData":                           &VkGetPipelineCacheData,
+		"vkCreateGraphicsPipelines":                        &VkCreateGraphicsPipelines,
+		"vkCreateComputePipelines":                         &VkCreateComputePipelines,
+		"vkDestroyPipeline":                                &VkDestroyPipeline,
+		"vkCreatePipelineLayout":                           &VkCreatePipelineLayout,
+		"vkDestroyPipelineLayout":                          &VkDestroyPipelineLayout,
+		"vkCreateSampler":                                  &VkCreateSampler,
+		"vkDestroySampler":                                 &VkDestroySampler,
+		"vkCreateDescriptorSetLayout":                      &VkCreateDescriptorSetLayout,
+		"vkDestroyDescriptorSetLayout":                     &VkDestroyDescriptorSetLayout,
+		"vkCreateDescriptorPool":                           &VkCreateDescriptorPool,
+		"vkDestroyDescriptorPool":                          &VkDestroyDescriptorPool,
+		"vkResetDescriptorPool":                            &VkResetDescriptorPool,
+		"vkAllocateDescriptorSets":                         &VkAllocateDescriptorSets,
+		"vkFreeDescriptorSets":                             &VkFreeDescriptorSets,
+		"vkUpdateDescriptorSets":                           &VkUpdateDescriptorSets,
+		"vkCreateCommandPool":                              &VkCreateCommandPool,
+		"vkDestroyCommandPool":                             &VkDestroyCommandPool,
+		"vkResetCommandPool":                               &VkResetCommandPool,
+		"vkAllocateCommandBuffers":                         &VkAllocateCommandBuffers,
+		"vkFreeCommandBuffers":                             &VkFreeCommandBuffers,
+		"vkBeginCommandBuffer":                             &VkBeginCommandBuffer,
+		"vkEndCommandBuffer":                               &VkEndCommandBuffer,
+		"vkResetCommandBuffer":                             &VkResetCommandBuffer,
+		"vkCmdBindPipeline":                                &VkCmdBindPipeline,
+		"vkCmdSetViewport":                                 &VkCmdSetViewport,
+		"vkCmdSetScissor":                                  &VkCmdSetScissor,
+		"vkCmdSetDepthBias":                                &VkCmdSetDepthBias,
+		"vkCmdBindDescriptorSets":                          &VkCmdBindDescriptorSets,
+		"vkCmdBindIndexBuffer":                             &VkCmdBindIndexBuffer,
+		"vkCmdBindVertexBuffers":                           &VkCmdBindVertexBuffers,
+		"vkCmdDraw":                                        &VkCmdDraw,
+		"vkCmdDrawIndexed":                                 &VkCmdDrawIndexed,
+		"vkCmdDrawIndirect":                                &VkCmdDrawIndirect,
+		"vkCmdDrawIndexedIndirect":                         &VkCmdDrawIndexedIndirect,
+		"vkCmdDispatch":                                    &VkCmdDispatch,
+		"vkCmdDispatchIndirect":                            &VkCmdDispatchIndirect,
+		"vkCmdCopyBuffer":                                  &VkCmdCopyBuffer,
+		"vkCmdCopyImage":                                   &VkCmdCopyImage,
+		"vkCmdBlitImage":                                   &VkCmdBlitImage,
+		"vkCmdCopyBufferToImage":                           &VkCmdCopyBufferToImage,
+		"vkCmdCopyImageToBuffer":                           &VkCmdCopyImageToBuffer,
+		"vkCmdUpdateBuffer":                                &VkCmdUpdateBuffer,
+		"vkCmdFillBuffer":                                  &VkCmdFillBuffer,
+		"vkCmdClearColorImage":                             &VkCmdClearColorImage,
+		"vkCmdPipelineBarrier":                             &VkCmdPipelineBarrier,
+		"vkCmdResetQueryPool":                              &VkCmdResetQueryPool,
+		"vkCmdWriteTimestamp":                              &VkCmdWriteTimestamp,
+		"vkCmdPushConstants":                               &VkCmdPushConstants,
+		"vkCreateSwapchainKHR":                             &VkCreateSwapchainKHR,
+		"vkDestroySwapchainKHR":                            &VkDestroySwapchainKHR,
+		"vkGetSwapchainImagesKHR":                          &VkGetSwapchainImagesKHR,
+		"vkAcquireNextImageKHR":                            &VkAcquireNextImageKHR,
+		"vkQueuePresentKHR":                                &VkQueuePresentKHR,
+		"vkGetMemoryFdKHR":                                 &VkGetMemoryFdKHR,
+		"vkGetMemoryFdPropertiesKHR":                       &VkGetMemoryFdPropertiesKHR,
+		"vkGetSemaphoreFdKHR":                              &VkGetSemaphoreFdKHR,
+		"vkImportSemaphoreFdKHR":                           &VkImportSemaphoreFdKHR,
+		"vkBindBufferMemory2":                              &VkBindBufferMemory2,
+		"vkBindBufferMemory2KHR":                           &VkBindBufferMemory2KHR,
+		"vkBindImageMemory2":                               &VkBindImageMemory2,
+		"vkBindImageMemory2KHR":                            &VkBindImageMemory2KHR,
+		"vkGetDeviceGroupPresentCapabilitiesKHR":           &VkGetDeviceGroupPresentCapabilitiesKHR,
+		"vkGetDeviceGroupSurfacePresentModesKHR":           &VkGetDeviceGroupSurfacePresentModesKHR,
+		"vkAcquireNextImage2KHR":                           &VkAcquireNextImage2KHR,
+		"vkGetBufferMemoryRequirements2":                   &VkGetBufferMemoryRequirements2,
+		"vkGetBufferMemoryRequirements2KHR":                &VkGetBufferMemoryRequirements2KHR,
+		"vkGetImageMemoryRequirements2":                    &VkGetImageMemoryRequirements2,
+		"vkGetImageMemoryRequirements2KHR":                 &VkGetImageMemoryRequirements2KHR,
+		"vkGetImageSparseMemoryRequirements2KHR":           &VkGetImageSparseMemoryRequirements2KHR,
+		"vkSetDebugUtilsObjectNameEXT":                     &VkSetDebugUtilsObjectNameEXT,
+		"vkSetDebugUtilsObjectTagEXT":                      &VkSetDebugUtilsObjectTagEXT,
+		"vkQueueBeginDebugUtilsLabelEXT":                   &VkQueueBeginDebugUtilsLabelEXT,
+		"vkQueueEndDebugUtilsLabelEXT":                     &VkQueueEndDebugUtilsLabelEXT,
+		"vkQueueInsertDebugUtilsLabelEXT":                  &VkQueueInsertDebugUtilsLabelEXT,
+		"vkCmdBeginDebugUtilsLabelEXT":                     &VkCmdBeginDebugUtilsLabelEXT,
+		"vkCmdEndDebugUtilsLabelEXT":                       &VkCmdEndDebugUtilsLabelEXT,
+		"vkCmdInsertDebugUtilsLabelEXT":                    &VkCmdInsertDebugUtilsLabelEXT,
+		"vkGetSemaphoreCounterValue":                       &VkGetSemaphoreCounterValue,
+		"vkGetSemaphoreCounterValueKHR":                    &VkGetSemaphoreCounterValueKHR,
+		"vkWaitSemaphores":                                 &VkWaitSemaphores,
+		"vkWaitSemaphoresKHR":                              &VkWaitSemaphoresKHR,
+		"vkSignalSemaphore":                                &VkSignalSemaphore,
+		"vkSignalSemaphoreKHR":                             &VkSignalSemaphoreKHR,
+		"vkCmdDrawIndirectCount":                           &VkCmdDrawIndirectCount,
+		"vkCmdDrawIndexedIndirectCount":                    &VkCmdDrawIndexedIndirectCount,
+		"vkDestroyAccelerationStructureKHR":                &VkDestroyAccelerationStructureKHR,
+		"vkCmdCopyAccelerationStructureKHR":                &VkCmdCopyAccelerationStructureKHR,
+		"vkCopyAccelerationStructureKHR":                   &VkCopyAccelerationStructureKHR,
+		"vkCmdCopyAccelerationStructureToMemoryKHR":        &VkCmdCopyAccelerationStructureToMemoryKHR,
+		"vkCopyAccelerationStructureToMemoryKHR":           &VkCopyAccelerationStructureToMemoryKHR,
+		"vkCmdCopyMemoryToAccelerationStructureKHR":        &VkCmdCopyMemoryToAccelerationStructureKHR,
+		"vkCopyMemoryToAccelerationStructureKHR":           &VkCopyMemoryToAccelerationStructureKHR,
+		"vkCmdWriteAccelerationStructuresPropertiesKHR":    &VkCmdWriteAccelerationStructuresPropertiesKHR,
+		"vkWriteAccelerationStructuresPropertiesKHR":       &VkWriteAccelerationStructuresPropertiesKHR,
+		"vkGetDeviceAccelerationStructureCompatibilityKHR": &VkGetDeviceAccelerationStructureCompatibilityKHR,
+		"vkGetImageDrmFormatModifierPropertiesEXT":         &VkGetImageDrmFormatModifierPropertiesEXT,
+		"vkGetBufferDeviceAddress":                         &VkGetBufferDeviceAddress,
+		"vkCreateAccelerationStructureKHR":                 &VkCreateAccelerationStructureKHR,
+		"vkCmdBuildAccelerationStructuresKHR":              &VkCmdBuildAccelerationStructuresKHR,
+		"vkCmdBuildAccelerationStructuresIndirectKHR":      &VkCmdBuildAccelerationStructuresIndirectKHR,
+		"vkBuildAccelerationStructuresKHR":                 &VkBuildAccelerationStructuresKHR,
+		"vkGetAccelerationStructureDeviceAddressKHR":       &VkGetAccelerationStructureDeviceAddressKHR,
+		"vkCreateDeferredOperationKHR":                     &VkCreateDeferredOperationKHR,
+		"vkDestroyDeferredOperationKHR":                    &VkDestroyDeferredOperationKHR,
+		"vkGetDeferredOperationMaxConcurrencyKHR":          &VkGetDeferredOperationMaxConcurrencyKHR,
+		"vkGetDeferredOperationResultKHR":                  &VkGetDeferredOperationResultKHR,
+		"vkDeferredOperationJoinKHR":                       &VkDeferredOperationJoinKHR,
+		"vkCmdSetCullMode":                                 &VkCmdSetCullMode,
+		"vkCmdSetFrontFace":                                &VkCmdSetFrontFace,
+		"vkCmdSetPrimitiveTopology":                        &VkCmdSetPrimitiveTopology,
+		"vkCmdSetViewportWithCount":                        &VkCmdSetViewportWithCount,
+		"vkCmdSetScissorWithCount":                         &VkCmdSetScissorWithCount,
+		"vkCmdSetDepthTestEnable":                          &VkCmdSetDepthTestEnable,
+		"vkCmdSetDepthWriteEnable":                         &VkCmdSetDepthWriteEnable,
+		"vkCmdSetDepthCompareOp":                           &VkCmdSetDepthCompareOp,
+		"vkCmdSetDepthBiasEnable":                          &VkCmdSetDepthBiasEnable,
+		"vkGetAccelerationStructureBuildSizesKHR":          &VkGetAccelerationStructureBuildSizesKHR,
+		"vkCmdSetEvent2KHR":                                &VkCmdSetEvent2KHR,
+		"vkCmdResetEvent2KHR":                              &VkCmdResetEvent2KHR,
+		"vkCmdWaitEvents2KHR":                              &VkCmdWaitEvents2KHR,
+		"vkCmdPipelineBarrier2":                            &VkCmdPipelineBarrier2,
+		"vkCmdPipelineBarrier2KHR":                         &VkCmdPipelineBarrier2KHR,
+		"vkQueueSubmit2":                                   &VkQueueSubmit2,
+		"vkQueueSubmit2KHR":                                &VkQueueSubmit2KHR,
+		"vkCmdWriteTimestamp2":                             &VkCmdWriteTimestamp2,
+		"vkCmdWriteTimestamp2KHR":                          &VkCmdWriteTimestamp2KHR,
+		"vkCmdBeginRendering":                              &VkCmdBeginRendering,
+		"vkCmdBeginRenderingKHR":                           &VkCmdBeginRenderingKHR,
+		"vkCmdEndRendering":                                &VkCmdEndRendering,
+		"vkCmdEndRenderingKHR":                             &VkCmdEndRenderingKHR,
 	}
 }

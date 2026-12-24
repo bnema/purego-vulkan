@@ -14,9 +14,15 @@ type Flags64 uint64
 
 type DeviceSize uint64
 
+type DeviceAddress uint64
+
+type QueryPoolCreateFlags uint32
+
 type SamplerCreateFlags uint32
 
 type PipelineLayoutCreateFlags uint32
+
+type PipelineCacheCreateFlags uint32
 
 type PipelineDepthStencilStateCreateFlags uint32
 
@@ -78,9 +84,13 @@ type FormatFeatureFlags uint32
 
 type QueryControlFlags uint32
 
+type QueryResultFlags uint32
+
 type ShaderModuleCreateFlags uint32
 
 type CommandPoolCreateFlags uint32
+
+type CommandPoolResetFlags uint32
 
 type CommandBufferResetFlags uint32
 
@@ -102,7 +112,17 @@ type CullModeFlags uint32
 
 type DescriptorPoolCreateFlags uint32
 
+type DescriptorPoolResetFlags uint32
+
 type DependencyFlags uint32
+
+type GeometryFlagsKHR uint32
+
+type GeometryInstanceFlagsKHR uint32
+
+type BuildAccelerationStructureFlagsKHR uint32
+
+type AccelerationStructureCreateFlagsKHR uint32
 
 type SemaphoreWaitFlags uint32
 
@@ -134,6 +154,8 @@ type XlibSurfaceCreateFlagsKHR uint32
 
 type XcbSurfaceCreateFlagsKHR uint32
 
+type MemoryAllocateFlags uint32
+
 type DeviceGroupPresentModeFlagsKHR uint32
 
 type ExternalMemoryHandleTypeFlags uint32
@@ -163,6 +185,8 @@ type DebugUtilsMessageTypeFlagsEXT uint32
 type DebugUtilsMessengerCreateFlagsEXT uint32
 
 type DebugUtilsMessengerCallbackDataFlagsEXT uint32
+
+type DescriptorBindingFlags uint32
 
 type SubmitFlags uint32
 
@@ -218,6 +242,10 @@ type RenderPass uint64
 
 type PipelineCache uint64
 
+type AccelerationStructureKHR uint64
+
+type DeferredOperationKHR uint64
+
 type SurfaceKHR uint64
 
 type SwapchainKHR uint64
@@ -234,7 +262,11 @@ type BlendOp int32
 
 type BorderColor int32
 
+type QueryPoolCreateFlagBits int32
+
 type SamplerCreateFlagBits int32
+
+type PipelineCacheCreateFlagBits int32
 
 type PipelineShaderStageCreateFlagBits int32
 
@@ -253,6 +285,8 @@ type ColorComponentFlagBits int32
 type ComponentSwizzle int32
 
 type CommandPoolCreateFlagBits int32
+
+type CommandPoolResetFlagBits int32
 
 type CommandBufferResetFlagBits int32
 
@@ -320,6 +354,10 @@ type QueryControlFlagBits int32
 
 type QueryPipelineStatisticFlagBits int32
 
+type QueryResultFlagBits int32
+
+type QueryType int32
+
 type QueueFlagBits int32
 
 type Result int32
@@ -360,9 +398,31 @@ type QueueGlobalPriorityEXT = QueueGlobalPriority
 
 type ResolveModeFlagBits int32
 
+type DescriptorBindingFlagBits int32
+
 type SemaphoreType int32
 
 type SemaphoreTypeKHR = SemaphoreType
+
+type GeometryFlagBitsKHR int32
+
+type GeometryInstanceFlagBitsKHR int32
+
+type BuildAccelerationStructureFlagBitsKHR int32
+
+type AccelerationStructureCreateFlagBitsKHR int32
+
+type BuildAccelerationStructureModeKHR int32
+
+type CopyAccelerationStructureModeKHR int32
+
+type AccelerationStructureTypeKHR int32
+
+type GeometryTypeKHR int32
+
+type AccelerationStructureBuildTypeKHR int32
+
+type AccelerationStructureCompatibilityKHR int32
 
 type SemaphoreWaitFlagBits int32
 
@@ -413,6 +473,8 @@ type ExternalSemaphoreFeatureFlagBitsKHR = ExternalSemaphoreFeatureFlagBits
 type SemaphoreImportFlagBits int32
 
 type SemaphoreImportFlagBitsKHR = SemaphoreImportFlagBits
+
+type MemoryAllocateFlagBits int32
 
 type DeviceGroupPresentModeFlagBitsKHR int32
 
@@ -770,6 +832,12 @@ type ImageViewCreateInfo struct {
 	SubresourceRange ImageSubresourceRange
 }
 
+type BufferCopy struct {
+	SrcOffset DeviceSize
+	DstOffset DeviceSize
+	Size      DeviceSize
+}
+
 type ImageCopy struct {
 	SrcSubresource ImageSubresourceLayers
 	SrcOffset      Offset3D
@@ -861,6 +929,16 @@ type PipelineShaderStageCreateInfo struct {
 	Module             ShaderModule
 	Name               *byte
 	SpecializationInfo *SpecializationInfo
+}
+
+type ComputePipelineCreateInfo struct {
+	SType              StructureType
+	Next               unsafe.Pointer
+	Flags              PipelineCreateFlags
+	Stage              PipelineShaderStageCreateInfo
+	Layout             PipelineLayout
+	BasePipelineHandle Pipeline
+	BasePipelineIndex  int32
 }
 
 type VertexInputBindingDescription struct {
@@ -1014,6 +1092,14 @@ type GraphicsPipelineCreateInfo struct {
 	Subpass            uint32
 	BasePipelineHandle Pipeline
 	BasePipelineIndex  int32
+}
+
+type PipelineCacheCreateInfo struct {
+	SType           StructureType
+	Next            unsafe.Pointer
+	Flags           PipelineCacheCreateFlags
+	InitialDataSize uintptr
+	InitialData     unsafe.Pointer
 }
 
 type PushConstantRange struct {
@@ -1280,6 +1366,36 @@ type SemaphoreCreateInfo struct {
 	SType StructureType
 	Next  unsafe.Pointer
 	Flags SemaphoreCreateFlags
+}
+
+type QueryPoolCreateInfo struct {
+	SType              StructureType
+	Next               unsafe.Pointer
+	Flags              QueryPoolCreateFlags
+	QueryType          QueryType
+	QueryCount         uint32
+	PipelineStatistics QueryPipelineStatisticFlags
+}
+
+type DrawIndirectCommand struct {
+	VertexCount   uint32
+	InstanceCount uint32
+	FirstVertex   uint32
+	FirstInstance uint32
+}
+
+type DrawIndexedIndirectCommand struct {
+	IndexCount    uint32
+	InstanceCount uint32
+	FirstIndex    uint32
+	VertexOffset  int32
+	FirstInstance uint32
+}
+
+type DispatchIndirectCommand struct {
+	X uint32
+	Y uint32
+	Z uint32
 }
 
 type SubmitInfo struct {
@@ -1588,6 +1704,13 @@ type SemaphoreGetFdInfoKHR struct {
 	HandleType ExternalSemaphoreHandleTypeFlagBits
 }
 
+type MemoryAllocateFlagsInfo struct {
+	SType      StructureType
+	Next       unsafe.Pointer
+	Flags      MemoryAllocateFlags
+	DeviceMask uint32
+}
+
 type BindBufferMemoryInfo struct {
 	SType        StructureType
 	Next         unsafe.Pointer
@@ -1787,6 +1910,20 @@ type DebugUtilsMessengerCallbackDataEXT struct {
 	Objects          *DebugUtilsObjectNameInfoEXT
 }
 
+type DescriptorSetLayoutBindingFlagsCreateInfo struct {
+	SType        StructureType
+	Next         unsafe.Pointer
+	BindingCount uint32
+	BindingFlags *DescriptorBindingFlags
+}
+
+type DescriptorSetVariableDescriptorCountAllocateInfo struct {
+	SType              StructureType
+	Next               unsafe.Pointer
+	DescriptorSetCount uint32
+	DescriptorCounts   *uint32
+}
+
 type PhysicalDeviceTimelineSemaphoreFeatures struct {
 	SType             StructureType
 	Next              unsafe.Pointer
@@ -1843,6 +1980,42 @@ type SemaphoreSignalInfo struct {
 
 type SemaphoreSignalInfoKHR = SemaphoreSignalInfo
 
+type WriteDescriptorSetAccelerationStructureKHR struct {
+	SType                      StructureType
+	Next                       unsafe.Pointer
+	AccelerationStructureCount uint32
+	AccelerationStructures     *AccelerationStructureKHR
+}
+
+type PhysicalDeviceAccelerationStructureFeaturesKHR struct {
+	SType                                                 StructureType
+	Next                                                  unsafe.Pointer
+	AccelerationStructure                                 Bool32
+	AccelerationStructureCaptureReplay                    Bool32
+	AccelerationStructureIndirectBuild                    Bool32
+	AccelerationStructureHostCommands                     Bool32
+	DescriptorBindingAccelerationStructureUpdateAfterBind Bool32
+}
+
+type PhysicalDeviceRayQueryFeaturesKHR struct {
+	SType    StructureType
+	Next     unsafe.Pointer
+	RayQuery Bool32
+}
+
+type PhysicalDeviceAccelerationStructurePropertiesKHR struct {
+	SType                                                      StructureType
+	Next                                                       unsafe.Pointer
+	MaxGeometryCount                                           uint64
+	MaxInstanceCount                                           uint64
+	MaxPrimitiveCount                                          uint64
+	MaxPerStageDescriptorAccelerationStructures                uint32
+	MaxPerStageDescriptorUpdateAfterBindAccelerationStructures uint32
+	MaxDescriptorSetAccelerationStructures                     uint32
+	MaxDescriptorSetUpdateAfterBindAccelerationStructures      uint32
+	MinAccelerationStructureScratchOffsetAlignment             uint32
+}
+
 type DrmFormatModifierPropertiesListEXT struct {
 	SType                       StructureType
 	Next                        unsafe.Pointer
@@ -1884,6 +2057,237 @@ type ImageDrmFormatModifierPropertiesEXT struct {
 	SType             StructureType
 	Next              unsafe.Pointer
 	DrmFormatModifier uint64
+}
+
+type BufferDeviceAddressInfo struct {
+	SType  StructureType
+	Next   unsafe.Pointer
+	Buffer Buffer
+}
+
+type PhysicalDeviceVulkan11Features struct {
+	SType                              StructureType
+	Next                               unsafe.Pointer
+	StorageBuffer16BitAccess           Bool32
+	UniformAndStorageBuffer16BitAccess Bool32
+	StoragePushConstant16              Bool32
+	StorageInputOutput16               Bool32
+	Multiview                          Bool32
+	MultiviewGeometryShader            Bool32
+	MultiviewTessellationShader        Bool32
+	VariablePointersStorageBuffer      Bool32
+	VariablePointers                   Bool32
+	ProtectedMemory                    Bool32
+	SamplerYcbcrConversion             Bool32
+	ShaderDrawParameters               Bool32
+}
+
+type PhysicalDeviceVulkan12Features struct {
+	SType                                              StructureType
+	Next                                               unsafe.Pointer
+	SamplerMirrorClampToEdge                           Bool32
+	DrawIndirectCount                                  Bool32
+	StorageBuffer8BitAccess                            Bool32
+	UniformAndStorageBuffer8BitAccess                  Bool32
+	StoragePushConstant8                               Bool32
+	ShaderBufferInt64Atomics                           Bool32
+	ShaderSharedInt64Atomics                           Bool32
+	ShaderFloat16                                      Bool32
+	ShaderInt8                                         Bool32
+	DescriptorIndexing                                 Bool32
+	ShaderInputAttachmentArrayDynamicIndexing          Bool32
+	ShaderUniformTexelBufferArrayDynamicIndexing       Bool32
+	ShaderStorageTexelBufferArrayDynamicIndexing       Bool32
+	ShaderUniformBufferArrayNonUniformIndexing         Bool32
+	ShaderSampledImageArrayNonUniformIndexing          Bool32
+	ShaderStorageBufferArrayNonUniformIndexing         Bool32
+	ShaderStorageImageArrayNonUniformIndexing          Bool32
+	ShaderInputAttachmentArrayNonUniformIndexing       Bool32
+	ShaderUniformTexelBufferArrayNonUniformIndexing    Bool32
+	ShaderStorageTexelBufferArrayNonUniformIndexing    Bool32
+	DescriptorBindingUniformBufferUpdateAfterBind      Bool32
+	DescriptorBindingSampledImageUpdateAfterBind       Bool32
+	DescriptorBindingStorageImageUpdateAfterBind       Bool32
+	DescriptorBindingStorageBufferUpdateAfterBind      Bool32
+	DescriptorBindingUniformTexelBufferUpdateAfterBind Bool32
+	DescriptorBindingStorageTexelBufferUpdateAfterBind Bool32
+	DescriptorBindingUpdateUnusedWhilePending          Bool32
+	DescriptorBindingPartiallyBound                    Bool32
+	DescriptorBindingVariableDescriptorCount           Bool32
+	RuntimeDescriptorArray                             Bool32
+	SamplerFilterMinmax                                Bool32
+	ScalarBlockLayout                                  Bool32
+	ImagelessFramebuffer                               Bool32
+	UniformBufferStandardLayout                        Bool32
+	ShaderSubgroupExtendedTypes                        Bool32
+	SeparateDepthStencilLayouts                        Bool32
+	HostQueryReset                                     Bool32
+	TimelineSemaphore                                  Bool32
+	BufferDeviceAddress                                Bool32
+	BufferDeviceAddressCaptureReplay                   Bool32
+	BufferDeviceAddressMultiDevice                     Bool32
+	VulkanMemoryModel                                  Bool32
+	VulkanMemoryModelDeviceScope                       Bool32
+	VulkanMemoryModelAvailabilityVisibilityChains      Bool32
+	ShaderOutputViewportIndex                          Bool32
+	ShaderOutputLayer                                  Bool32
+	SubgroupBroadcastDynamicId                         Bool32
+}
+
+type PhysicalDeviceVulkan13Features struct {
+	SType                                              StructureType
+	Next                                               unsafe.Pointer
+	RobustImageAccess                                  Bool32
+	InlineUniformBlock                                 Bool32
+	DescriptorBindingInlineUniformBlockUpdateAfterBind Bool32
+	PipelineCreationCacheControl                       Bool32
+	PrivateData                                        Bool32
+	ShaderDemoteToHelperInvocation                     Bool32
+	ShaderTerminateInvocation                          Bool32
+	SubgroupSizeControl                                Bool32
+	ComputeFullSubgroups                               Bool32
+	Synchronization2                                   Bool32
+	TextureCompressionASTC_HDR                         Bool32
+	ShaderZeroInitializeWorkgroupMemory                Bool32
+	DynamicRendering                                   Bool32
+	ShaderIntegerDotProduct                            Bool32
+	Maintenance4                                       Bool32
+}
+
+type DeviceOrHostAddressKHR [1]uint64
+
+type DeviceOrHostAddressConstKHR [1]uint64
+
+type AccelerationStructureGeometryTrianglesDataKHR struct {
+	SType         StructureType
+	Next          unsafe.Pointer
+	VertexFormat  Format
+	VertexData    DeviceOrHostAddressConstKHR
+	VertexStride  DeviceSize
+	MaxVertex     uint32
+	IndexType     IndexType
+	IndexData     DeviceOrHostAddressConstKHR
+	TransformData DeviceOrHostAddressConstKHR
+}
+
+type AccelerationStructureGeometryAabbsDataKHR struct {
+	SType  StructureType
+	Next   unsafe.Pointer
+	Data   DeviceOrHostAddressConstKHR
+	Stride DeviceSize
+}
+
+type AccelerationStructureGeometryInstancesDataKHR struct {
+	SType           StructureType
+	Next            unsafe.Pointer
+	ArrayOfPointers Bool32
+	Data            DeviceOrHostAddressConstKHR
+}
+
+type AccelerationStructureGeometryDataKHR [8]uint64
+
+type AccelerationStructureGeometryKHR struct {
+	SType        StructureType
+	Next         unsafe.Pointer
+	GeometryType GeometryTypeKHR
+	Geometry     AccelerationStructureGeometryDataKHR
+	Flags        GeometryFlagsKHR
+}
+
+type AccelerationStructureBuildGeometryInfoKHR struct {
+	SType                    StructureType
+	Next                     unsafe.Pointer
+	Type                     AccelerationStructureTypeKHR
+	Flags                    BuildAccelerationStructureFlagsKHR
+	Mode                     BuildAccelerationStructureModeKHR
+	SrcAccelerationStructure AccelerationStructureKHR
+	DstAccelerationStructure AccelerationStructureKHR
+	GeometryCount            uint32
+	Geometries               *AccelerationStructureGeometryKHR
+	PpGeometries             **AccelerationStructureGeometryKHR
+	ScratchData              DeviceOrHostAddressKHR
+}
+
+type AccelerationStructureBuildRangeInfoKHR struct {
+	PrimitiveCount  uint32
+	PrimitiveOffset uint32
+	FirstVertex     uint32
+	TransformOffset uint32
+}
+
+type AccelerationStructureCreateInfoKHR struct {
+	SType         StructureType
+	Next          unsafe.Pointer
+	CreateFlags   AccelerationStructureCreateFlagsKHR
+	Buffer        Buffer
+	Offset        DeviceSize
+	Size          DeviceSize
+	Type          AccelerationStructureTypeKHR
+	DeviceAddress DeviceAddress
+}
+
+type AabbPositionsKHR struct {
+	MinX float32
+	MinY float32
+	MinZ float32
+	MaxX float32
+	MaxY float32
+	MaxZ float32
+}
+
+type TransformMatrixKHR struct {
+	Matrix [3][4]float32
+}
+
+type AccelerationStructureInstanceKHR struct {
+	Transform                                      TransformMatrixKHR
+	InstanceCustomIndexAndMask                     uint32
+	InstanceShaderBindingTableRecordOffsetAndFlags uint32
+	AccelerationStructureReference                 uint64
+}
+
+type AccelerationStructureDeviceAddressInfoKHR struct {
+	SType                 StructureType
+	Next                  unsafe.Pointer
+	AccelerationStructure AccelerationStructureKHR
+}
+
+type AccelerationStructureVersionInfoKHR struct {
+	SType       StructureType
+	Next        unsafe.Pointer
+	VersionData *uint8
+}
+
+type CopyAccelerationStructureInfoKHR struct {
+	SType StructureType
+	Next  unsafe.Pointer
+	Src   AccelerationStructureKHR
+	Dst   AccelerationStructureKHR
+	Mode  CopyAccelerationStructureModeKHR
+}
+
+type CopyAccelerationStructureToMemoryInfoKHR struct {
+	SType StructureType
+	Next  unsafe.Pointer
+	Src   AccelerationStructureKHR
+	Dst   DeviceOrHostAddressKHR
+	Mode  CopyAccelerationStructureModeKHR
+}
+
+type CopyMemoryToAccelerationStructureInfoKHR struct {
+	SType StructureType
+	Next  unsafe.Pointer
+	Src   DeviceOrHostAddressConstKHR
+	Dst   AccelerationStructureKHR
+	Mode  CopyAccelerationStructureModeKHR
+}
+
+type AccelerationStructureBuildSizesInfoKHR struct {
+	SType                     StructureType
+	Next                      unsafe.Pointer
+	AccelerationStructureSize DeviceSize
+	UpdateScratchSize         DeviceSize
+	BuildScratchSize          DeviceSize
 }
 
 type MemoryBarrier2 struct {

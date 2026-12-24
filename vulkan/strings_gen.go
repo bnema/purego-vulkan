@@ -18,6 +18,14 @@ func ResultString(r Result) string {
 		return "VK_SUBOPTIMAL_KHR"
 	case ErrorOutOfDateKHR:
 		return "VK_ERROR_OUT_OF_DATE_KHR"
+	case ThreadIdleKHR:
+		return "VK_THREAD_IDLE_KHR"
+	case ThreadDoneKHR:
+		return "VK_THREAD_DONE_KHR"
+	case OperationDeferredKHR:
+		return "VK_OPERATION_DEFERRED_KHR"
+	case OperationNotDeferredKHR:
+		return "VK_OPERATION_NOT_DEFERRED_KHR"
 	case Success:
 		return "VK_SUCCESS"
 	case NotReady:
