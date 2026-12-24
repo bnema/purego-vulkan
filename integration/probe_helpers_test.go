@@ -11,13 +11,6 @@ import (
 	"bnema.dev/purego-vulkan/vulkan"
 )
 
-// Core 1.2 bits from registry/vk.xml that the generated package does not declare:
-// the generator skips the enum values added by core versions.
-const (
-	bufferUsageShaderDeviceAddressBit vulkan.BufferUsageFlags    = 1 << 17
-	memoryAllocateDeviceAddressBit    vulkan.MemoryAllocateFlags = 1 << 1
-)
-
 // gpuProbe holds the Vulkan objects shared by the GPU probes. Everything it
 // creates is destroyed through t.Cleanup, in reverse order of creation.
 type gpuProbe struct {
@@ -148,8 +141,8 @@ func (p *gpuProbe) buffer(size vulkan.DeviceSize, usage vulkan.BufferUsageFlags,
 			continue
 		}
 		allocate := vulkan.MemoryAllocateInfo{SType: vulkan.StructureTypeMemoryAllocateInfo, AllocationSize: requirements.Size, MemoryTypeIndex: i}
-		addressable := vulkan.MemoryAllocateFlagsInfo{SType: vulkan.StructureTypeMemoryAllocateFlagsInfo, Flags: memoryAllocateDeviceAddressBit}
-		if usage&bufferUsageShaderDeviceAddressBit != 0 {
+		addressable := vulkan.MemoryAllocateFlagsInfo{SType: vulkan.StructureTypeMemoryAllocateFlagsInfo, Flags: vulkan.MemoryAllocateDeviceAddressBit}
+		if usage&vulkan.BufferUsageShaderDeviceAddressBit != 0 {
 			allocate.Next = unsafe.Pointer(&addressable)
 		}
 		mustResult(t, "AllocateMemory", p.dev.AllocateMemory(p.device, &allocate, nil, &memory))

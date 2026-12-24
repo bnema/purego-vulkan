@@ -66,6 +66,16 @@ func ResultString(r Result) string {
 		return "VK_ERROR_UNKNOWN"
 	case DebugUtilsMessageSeverityErrorBitEXT:
 		return "VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT"
+	case ErrorValidationFailed:
+		return "VK_ERROR_VALIDATION_FAILED"
+	case ErrorOutOfPoolMemory:
+		return "VK_ERROR_OUT_OF_POOL_MEMORY"
+	case ErrorInvalidOpaqueCaptureAddress:
+		return "VK_ERROR_INVALID_OPAQUE_CAPTURE_ADDRESS"
+	case ErrorFragmentation:
+		return "VK_ERROR_FRAGMENTATION"
+	case PipelineCompileRequired:
+		return "VK_PIPELINE_COMPILE_REQUIRED"
 	default:
 		return "VK_UNKNOWN_RESULT"
 	}

@@ -110,6 +110,7 @@ type FeatureDecl struct {
 	Name     string
 	Number   string
 	API      string
+	Depends  string // features this one builds on, comma separated
 	Requires []RequireDecl
 }
 

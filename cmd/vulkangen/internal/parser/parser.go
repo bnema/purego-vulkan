@@ -110,6 +110,7 @@ type xmlFeature struct {
 	Name     string       `xml:"name,attr"`
 	Number   string       `xml:"number,attr"`
 	API      string       `xml:"api,attr"`
+	Depends  string       `xml:"depends,attr"`
 	Requires []xmlRequire `xml:"require"`
 }
 
@@ -282,7 +283,7 @@ func (p xmlParam) toModel() model.ParamDecl {
 }
 
 func (f xmlFeature) toModel() model.FeatureDecl {
-	decl := model.FeatureDecl{Name: f.Name, Number: f.Number, API: f.API}
+	decl := model.FeatureDecl{Name: f.Name, Number: f.Number, API: f.API, Depends: f.Depends}
 	for _, req := range f.Requires {
 		decl.Requires = append(decl.Requires, req.toModel())
 	}

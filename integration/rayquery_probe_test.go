@@ -48,7 +48,7 @@ func TestHardwareRayQuery(t *testing.T) {
 	p.instance.GetPhysicalDeviceProperties2(p.phys, &properties)
 
 	const host = vulkan.MemoryPropertyHostVisibleBit | vulkan.MemoryPropertyHostCoherentBit
-	const input = vulkan.BufferUsageAccelerationStructureBuildInputReadOnlyBitKHR | bufferUsageShaderDeviceAddressBit
+	const input = vulkan.BufferUsageAccelerationStructureBuildInputReadOnlyBitKHR | vulkan.BufferUsageShaderDeviceAddressBit
 
 	vertices := [3][3]float32{{-1, -1, 0}, {1, -1, 0}, {0, 1, 0}}
 	vertexBuffer, vertexMemory := p.buffer(vulkan.DeviceSize(unsafe.Sizeof(vertices)), input, host)
@@ -185,12 +185,12 @@ func (p *gpuProbe) accelerationStructure(name string, kind vulkan.AccelerationSt
 	}
 	t.Logf("%s: %d bytes, %d scratch bytes", name, sizes.AccelerationStructureSize, sizes.BuildScratchSize)
 
-	storage, _ := p.buffer(sizes.AccelerationStructureSize, vulkan.BufferUsageAccelerationStructureStorageBitKHR|bufferUsageShaderDeviceAddressBit, vulkan.MemoryPropertyDeviceLocalBit)
+	storage, _ := p.buffer(sizes.AccelerationStructureSize, vulkan.BufferUsageAccelerationStructureStorageBitKHR|vulkan.BufferUsageShaderDeviceAddressBit, vulkan.MemoryPropertyDeviceLocalBit)
 	info := vulkan.AccelerationStructureCreateInfoKHR{SType: vulkan.StructureTypeAccelerationStructureCreateInfoKHR, Buffer: storage, Size: sizes.AccelerationStructureSize, Type: kind}
 	mustResult(t, "CreateAccelerationStructureKHR "+name, p.dev.CreateAccelerationStructureKHR(p.device, &info, nil, &out.handle))
 	t.Cleanup(func() { p.dev.DestroyAccelerationStructureKHR(p.device, out.handle, nil) })
 
-	scratch, _ := p.buffer(sizes.BuildScratchSize+vulkan.DeviceSize(scratchAlignment), vulkan.BufferUsageStorageBufferBit|bufferUsageShaderDeviceAddressBit, vulkan.MemoryPropertyDeviceLocalBit)
+	scratch, _ := p.buffer(sizes.BuildScratchSize+vulkan.DeviceSize(scratchAlignment), vulkan.BufferUsageStorageBufferBit|vulkan.BufferUsageShaderDeviceAddressBit, vulkan.MemoryPropertyDeviceLocalBit)
 	address := (p.address(scratch) + scratchAlignment - 1) &^ (scratchAlignment - 1)
 	out.info.DstAccelerationStructure = out.handle
 	out.info.ScratchData = vulkan.DeviceOrHostAddressKHR{address}

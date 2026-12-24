@@ -164,6 +164,9 @@ func Select(reg *Registry, cfg SelectionConfig) (*SelectedRegistry, error) {
 		}
 	}
 
+	// Last, so that a name already selected keeps precedence, as in ResultString.
+	state.addCoreEnumConstants()
+
 	if err := state.missingError(); err != nil {
 		return nil, err
 	}
@@ -662,6 +665,45 @@ func (s *selectionState) addConstant(enum EnumDecl, defaultExtends string) {
 	}
 	s.constantNames[enum.Name] = true
 	s.constants = append(s.constants, enum)
+}
+
+// addCoreEnumConstants adds the values that the targeted core versions, and the
+// features they depend on, give to the selected types.
+func (s *selectionState) addCoreEnumConstants() {
+	features := make(map[string]FeatureDecl, len(s.reg.Features))
+	for _, feature := range s.reg.Features {
+		if feature.API == "" || apiTokenSet(feature.API)["vulkan"] {
+			features[feature.Name] = feature
+		}
+	}
+	targeted := make(map[string]bool)
+	var target func(string)
+	target = func(name string) {
+		feature, ok := features[name]
+		if !ok || targeted[name] {
+			return
+		}
+		targeted[name] = true
+		for dependency := range strings.SplitSeq(feature.Depends, ",") {
+			target(strings.TrimSpace(dependency))
+		}
+	}
+	for name := range s.selectedCore {
+		target(name)
+	}
+	// Registry order keeps the output deterministic.
+	for _, feature := range s.reg.Features {
+		if !targeted[feature.Name] {
+			continue
+		}
+		for _, require := range feature.Requires {
+			for _, enum := range require.Enums {
+				if s.selectedTypes[enum.Extends] {
+					s.addResolvedConstant(enum)
+				}
+			}
+		}
+	}
 }
 
 func (s *selectionState) addFeatureConstant(name string) {
