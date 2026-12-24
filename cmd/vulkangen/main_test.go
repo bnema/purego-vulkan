@@ -52,6 +52,51 @@ func TestGenerationProfilesEmitCompilablePackages(t *testing.T) {
 	}
 }
 
+// Map iteration order must not reach the output. Ten runs make an unordered pair
+// of entries very unlikely to come out the same way every time.
+func TestGenerationIsDeterministic(t *testing.T) {
+	generate := func() map[string]string {
+		outDir := t.TempDir()
+		if err := run(config{
+			registryPath: filepath.Join("..", "..", "registry", "vk.xml"),
+			outDir:       outDir,
+			profile:      string(overrides.ProfileGame),
+		}); err != nil {
+			t.Fatalf("run(game) error = %v", err)
+		}
+		files := map[string]string{}
+		for _, pattern := range []string{"vulkan/*_gen.go", "internal/capi/*_gen.go"} {
+			paths, err := filepath.Glob(filepath.Join(outDir, pattern))
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, path := range paths {
+				data, err := os.ReadFile(path)
+				if err != nil {
+					t.Fatal(err)
+				}
+				name, err := filepath.Rel(outDir, path)
+				if err != nil {
+					t.Fatal(err)
+				}
+				files[name] = string(data)
+			}
+		}
+		if len(files) == 0 {
+			t.Fatal("no generated files")
+		}
+		return files
+	}
+	first := generate()
+	for range 9 {
+		for name, content := range generate() {
+			if content != first[name] {
+				t.Fatalf("%s differs between runs", name)
+			}
+		}
+	}
+}
+
 func writeGeneratedCompileHarness(t *testing.T, outDir string) {
 	t.Helper()
 	cmd := exec.Command("go", "mod", "edit", "-json")
