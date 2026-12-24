@@ -5,7 +5,14 @@ package vulkan
 import (
 	"os"
 	"path/filepath"
+
+	internalloader "bnema.dev/purego-vulkan/internal/loader"
 )
+
+// loaderOpenFunc opens every candidate, explicit or not, the same way.
+func loaderOpenFunc(string) internalloader.OpenFunc {
+	return internalloader.PuregoOpen
+}
 
 func defaultLoaderCandidates() []string {
 	var candidates []string

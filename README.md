@@ -45,7 +45,7 @@ Run the smoke example on a Vulkan-capable machine:
 go run ./examples/enumerate
 ```
 
-The example prints the loader version, compositor-critical extension availability, and physical device names. On Windows the loader is `vulkan-1.dll`; `WithLibraryPath` names another one and is tried first.
+The example prints the loader version, compositor-critical extension availability, and physical device names. On Windows the loader is `vulkan-1.dll`; The default name is loaded from System32 only; `WithLibraryPath` names another library, which is tried first with the usual DLL search.
 
 ## Development
 

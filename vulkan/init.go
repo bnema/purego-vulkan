@@ -83,7 +83,7 @@ func initRuntime(cfg config) error {
 		h.register = capi.RegisterFunc
 	}
 
-	lib, err := h.open(vulkanLoaderCandidates(cfg.LibraryPath), internalloader.PuregoOpen)
+	lib, err := h.open(vulkanLoaderCandidates(cfg.LibraryPath), loaderOpenFunc(cfg.LibraryPath))
 	if err != nil {
 		return err
 	}

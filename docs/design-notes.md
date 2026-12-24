@@ -4,7 +4,7 @@
 
 ## Loader and dispatch design
 
-`vulkan.Init` opens the loader, resolves `vkGetInstanceProcAddr`, registers it, and loads global commands. Outside Windows it uses `dlopen`/`dlsym` through `bnema.dev/purego` and tries the `VULKAN_SDK` libraries, then `libvulkan.so.1` and `libvulkan.so`. On Windows it uses `LoadLibrary`/`GetProcAddress` from `syscall` and tries `vulkan-1.dll`; this is checked under Wine, not on real Windows. A `WithLibraryPath` path comes first on both. Failed initialization is retryable, so callers can supply `vulkan.WithLibraryPath` after a default lookup failure.
+`vulkan.Init` opens the loader, resolves `vkGetInstanceProcAddr`, registers it, and loads global commands. Outside Windows it uses `dlopen`/`dlsym` through `bnema.dev/purego` and tries the `VULKAN_SDK` libraries, then `libvulkan.so.1` and `libvulkan.so`. On Windows it uses `LoadLibrary`/`GetProcAddress` from `syscall` and tries `vulkan-1.dll` from System32 only (`LoadLibraryExW` with `LOAD_LIBRARY_SEARCH_SYSTEM32`), so a file of that name beside the executable is not loaded; this is checked under Wine, not on real Windows. A `WithLibraryPath` path comes first on both, and on Windows uses the usual DLL search. Failed initialization is retryable, so callers can supply `vulkan.WithLibraryPath` after a default lookup failure.
 
 Vulkan commands are loaded through Vulkan dispatch rather than as a flat `dlsym` table:
 
